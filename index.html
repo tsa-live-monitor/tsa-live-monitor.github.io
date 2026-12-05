@@ -270,6 +270,14 @@
       color: #fff;
     }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--red-text);
+    }
+    .btn-danger:hover {
+      filter: brightness(0.96);
+    }
     .btn-active {
       background: var(--active-btn-bg);
       border-color: var(--primary);
@@ -663,7 +671,7 @@
             <input type="checkbox" id="autoRedirectCheck" checked />
             Tự chuyển trang đăng nhập khi hết hạn
           </label>
-          <a class="btn btn-primary" href="./login.html" style="text-decoration:none;">Đăng nhập TSA</a>
+          <button class="btn btn-primary" id="authActionBtn" type="button">Đăng nhập TSA</button>
           <button class="btn" id="openAuthModalBtn" type="button">Cấu hình Token</button>
         </div>
       </div>
@@ -857,6 +865,7 @@
       pinned: 'tsa_monitor_pinned_ids',
       interval: 'tsa_monitor_interval_ms',
       sound: 'tsa_monitor_sound',
+      notify: 'tsa_monitor_notify',
       autoRedirect: 'tsa_monitor_auto_redirect',
       reauthFlag: 'tsa_reauth_required',
       theme: 'tsa_monitor_theme',
@@ -876,6 +885,7 @@
       pinned: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.pinned) || '[]')),
       intervalMs: getSavedIntervalMs(),
       soundEnabled: localStorage.getItem(STORAGE_KEYS.sound) !== 'false',
+      notifyEnabled: localStorage.getItem(STORAGE_KEYS.notify) !== 'false',
       autoRedirect: localStorage.getItem(STORAGE_KEYS.autoRedirect) !== 'false',
       showAllExams: false,
       examId: '',
@@ -978,8 +988,29 @@
     }
 
     function sendWebNotification(title, body) {
-      if ('Notification' in window && Notification.permission === 'granted') {
+      if (state.notifyEnabled && 'Notification' in window && Notification.permission === 'granted') {
         new Notification(title, { body });
+      }
+    }
+
+    function updateNotifyBtn() {
+      const btn = el('notifyBtn');
+      if (!('Notification' in window)) {
+        btn.textContent = 'Thông báo: Không hỗ trợ';
+        btn.classList.remove('btn-active');
+        btn.disabled = true;
+        return;
+      }
+      const perm = Notification.permission;
+      if (perm === 'denied') {
+        btn.textContent = 'Thông báo: Bị chặn';
+        btn.classList.remove('btn-active');
+      } else if (perm === 'granted' && state.notifyEnabled) {
+        btn.textContent = 'Thông báo: Đang bật';
+        btn.classList.add('btn-active');
+      } else {
+        btn.textContent = 'Thông báo: Tắt';
+        btn.classList.remove('btn-active');
       }
     }
 
@@ -1020,10 +1051,45 @@
       banner.classList.add('show');
     }
 
+    function isLoggedIn() {
+      return isJwtValid(state.token, 0) || isJwtValid(state.refreshToken, 10);
+    }
+
+    function syncAuthActionButton() {
+      const btn = el('authActionBtn');
+      if (!btn) return;
+      if (isLoggedIn()) {
+        btn.textContent = 'Đăng xuất & Xóa Token';
+        btn.className = 'btn btn-danger';
+      } else {
+        btn.textContent = 'Đăng nhập TSA';
+        btn.className = 'btn btn-primary';
+      }
+    }
+
+    function logoutAndClearToken() {
+      state.token = '';
+      state.refreshToken = '';
+      state.sites = [];
+      state.prevById.clear();
+      state.deltas.clear();
+      localStorage.removeItem(STORAGE_KEYS.token);
+      localStorage.removeItem(STORAGE_KEYS.refreshToken);
+      el('tokenInput').value = '';
+      el('refreshInput').value = '';
+      updateTokenUI();
+      updateLivePill('error', 'Đã đăng xuất');
+      if (state.pollTimer) clearTimeout(state.pollTimer);
+      state.nextPollAt = null;
+      closeAuthModal();
+      renderAll();
+    }
+
     function updateTokenUI() {
       const badge = el('tokenStatusBadge');
       const userText = el('tokenUserText');
       const countdown = el('tokenCountdown');
+      syncAuthActionButton();
 
       if (!state.token) {
         badge.className = 'badge badge-gray';
@@ -1682,6 +1748,14 @@
         syncThemeBtn();
       });
 
+      el('authActionBtn').addEventListener('click', () => {
+        if (isLoggedIn()) {
+          logoutAndClearToken();
+        } else {
+          window.location.href = './login.html';
+        }
+      });
+
       el('openAuthModalBtn').addEventListener('click', openAuthModal);
       el('closeAuthModalBtn').addEventListener('click', closeAuthModal);
       el('authModal').addEventListener('click', (e) => {
@@ -1734,22 +1808,7 @@
         }
       });
 
-      el('clearTokenBtn').addEventListener('click', () => {
-        state.token = '';
-        state.refreshToken = '';
-        state.sites = [];
-        state.prevById.clear();
-        state.deltas.clear();
-        localStorage.removeItem(STORAGE_KEYS.token);
-        localStorage.removeItem(STORAGE_KEYS.refreshToken);
-        el('tokenInput').value = '';
-        el('refreshInput').value = '';
-        updateTokenUI();
-        updateLivePill('error', 'Đã xóa Token');
-        if (state.pollTimer) clearTimeout(state.pollTimer);
-        state.nextPollAt = null;
-        renderAll();
-      });
+      el('clearTokenBtn').addEventListener('click', logoutAndClearToken);
 
       const dropzone = el('harDropzone');
       const fileInput = el('harFileInput');
@@ -1827,16 +1886,40 @@
         if (state.soundEnabled) playAlertChime();
       });
 
+      updateNotifyBtn();
       el('notifyBtn').addEventListener('click', async () => {
         if (!('Notification' in window)) {
           showError('Trình duyệt của bạn không hỗ trợ Web Notification.');
           return;
         }
+        const currentPerm = Notification.permission;
+        if (currentPerm === 'denied') {
+          updateNotifyBtn();
+          showError('Quyền thông báo đang bị trình duyệt chặn (tắt thủ công). Hãy bấm biểu tượng ổ khóa/cài đặt bên trái thanh địa chỉ (URL) → bật lại "Thông báo (Notifications)" → tải lại trang.');
+          return;
+        }
+        if (currentPerm === 'granted') {
+          state.notifyEnabled = !state.notifyEnabled;
+          localStorage.setItem(STORAGE_KEYS.notify, String(state.notifyEnabled));
+          updateNotifyBtn();
+          showError('');
+          if (state.notifyEnabled) {
+            sendWebNotification('TSA Live Monitor', 'Đã bật thông báo khi điểm thi có chỗ trống!');
+          }
+          return;
+        }
         const perm = await Notification.requestPermission();
         if (perm === 'granted') {
-          el('notifyBtn').classList.add('btn-active');
-          el('notifyBtn').textContent = 'Thông báo: Đã bật';
+          state.notifyEnabled = true;
+          localStorage.setItem(STORAGE_KEYS.notify, 'true');
+          updateNotifyBtn();
+          showError('');
           sendWebNotification('TSA Live Monitor', 'Đã bật thông báo khi điểm thi có chỗ trống!');
+        } else {
+          updateNotifyBtn();
+          if (perm === 'denied') {
+            showError('Bạn đã từ chối quyền thông báo. Để bật lại, hãy vào biểu tượng cài đặt bên trái thanh địa chỉ (URL) và cho phép Notifications.');
+          }
         }
       });
 
@@ -1887,10 +1970,7 @@
 
       el('tokenInput').value = state.token;
       el('refreshInput').value = state.refreshToken;
-      if ('Notification' in window && Notification.permission === 'granted') {
-        el('notifyBtn').classList.add('btn-active');
-        el('notifyBtn').textContent = 'Thông báo: Đã bật';
-      }
+      updateNotifyBtn();
 
       setInterval(() => {
         updateTokenUI();

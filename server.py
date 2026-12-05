@@ -196,6 +196,15 @@ class MonitorHandler(BaseHTTPRequestHandler):
             self._serve_html("login.html")
             return
 
+        if path == "/favicon.ico":
+            ico_path = os.path.join(BASE_DIR, "favicon.ico")
+            if not os.path.isfile(ico_path):
+                self._send_json(404, {"error": "favicon.ico not found"})
+                return
+            with open(ico_path, "rb") as f:
+                self._send_bytes(200, "image/x-icon", f.read())
+            return
+
         if path == "/api/har-token":
             try:
                 res = find_latest_har_tokens(BASE_DIR)

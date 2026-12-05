@@ -15,13 +15,6 @@ function syncThemeBtn() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   el('themeBtn').textContent = dark ? '☀️ Giao diện sáng' : '🌙 Giao diện tối';
 }
-syncThemeBtn();
-el('themeBtn').addEventListener('click', () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem(STORAGE_KEYS.theme, next);
-  syncThemeBtn();
-});
 
 function showBanner(id, text) {
   const box = el(id);
@@ -75,36 +68,9 @@ async function detectBackend() {
     hasLocalBackend = false;
   }
 }
-detectBackend();
-
-const params = new URLSearchParams(window.location.search);
-const reason = params.get('reason');
-if (reason === 'expired') {
-  showBanner('reasonBanner', 'Phiên đăng nhập hoặc Token đã hết hạn (401). Vui lòng đăng nhập lại tài khoản TSA để làm mới Token.');
-} else if (reason === 'missing') {
-  showBanner('reasonBanner', 'Chưa có Token xác thực hợp lệ. Vui lòng đăng nhập tài khoản TSA để bắt đầu cập nhật live.');
-}
-
-el('togglePwBtn').addEventListener('click', () => {
-  const pw = el('passwordInput');
-  const isPw = pw.type === 'password';
-  pw.type = isPw ? 'text' : 'password';
-  el('togglePwBtn').textContent = isPw ? 'Ẩn' : 'Hiện';
-});
 
 function openWhyModal() { el('whyLoginModal').classList.remove('hidden'); }
 function closeWhyModal() { el('whyLoginModal').classList.add('hidden'); }
-el('whyLoginBtn').addEventListener('click', openWhyModal);
-el('closeWhyModalBtn').addEventListener('click', closeWhyModal);
-el('okWhyModalBtn').addEventListener('click', closeWhyModal);
-el('whyLoginModal').addEventListener('click', (e) => {
-  if (e.target === el('whyLoginModal')) closeWhyModal();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !el('whyLoginModal').classList.contains('hidden')) {
-    closeWhyModal();
-  }
-});
 
 async function performLogin(username, password) {
   if (hasLocalBackend) {
@@ -127,73 +93,117 @@ async function performLogin(username, password) {
   });
 }
 
-el('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  showBanner('errorBanner', '');
-  showBanner('successBanner', '');
+function initLogin() {
+  syncThemeBtn();
+  el('themeBtn').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(STORAGE_KEYS.theme, next);
+    syncThemeBtn();
+  });
 
-  const username = el('usernameInput').value.trim();
-  const password = el('passwordInput').value;
-  const btn = el('submitBtn');
-  btn.disabled = true;
-  btn.textContent = 'Đang đăng nhập...';
+  detectBackend();
 
-  try {
-    const resp = await performLogin(username, password);
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok || !data.access_token) {
-      const msg = data.error_description || data.error || data.message || `Đăng nhập thất bại (HTTP ${resp.status})`;
-      throw new Error(msg);
-    }
-
-    el('passwordInput').value = '';
-        localStorage.setItem(STORAGE_KEYS.token, data.access_token);
-    if (data.refresh_token) {
-      localStorage.setItem(STORAGE_KEYS.refreshToken, data.refresh_token);
-    }
-    sessionStorage.removeItem(STORAGE_KEYS.reauthFlag);
-
-    showBanner('successBanner', 'Đăng nhập thành công! Đang chuyển về màn hình theo dõi...');
-    setTimeout(() => {
-      window.location.replace('./index.html');
-    }, 400);
-  } catch (err) {
-    showBanner('errorBanner', err.message);
-    btn.disabled = false;
-    btn.textContent = 'Đăng nhập & Quay lại theo dõi';
+  const params = new URLSearchParams(window.location.search);
+  const reason = params.get('reason');
+  if (reason === 'expired') {
+    showBanner('reasonBanner', 'Phiên đăng nhập hoặc Token đã hết hạn (401). Vui lòng đăng nhập lại tài khoản TSA để làm mới Token.');
+  } else if (reason === 'missing') {
+    showBanner('reasonBanner', 'Chưa có Token xác thực hợp lệ. Vui lòng đăng nhập tài khoản TSA để bắt đầu cập nhật live.');
   }
-});
 
-el('loadHarBtn').addEventListener('click', async () => {
-  showBanner('errorBanner', '');
-  showBanner('successBanner', '');
-  try {
-    const resp = await fetch('./api/har-token');
-    const data = await resp.json();
-    if (!data.found) {
-      throw new Error('Không tìm thấy access_token hoặc refresh_token trong các file .har.');
+  el('togglePwBtn').addEventListener('click', () => {
+    const pw = el('passwordInput');
+    const isPw = pw.type === 'password';
+    pw.type = isPw ? 'text' : 'password';
+    el('togglePwBtn').textContent = isPw ? 'Ẩn' : 'Hiện';
+  });
+
+  el('whyLoginBtn').addEventListener('click', openWhyModal);
+  el('closeWhyModalBtn').addEventListener('click', closeWhyModal);
+  el('okWhyModalBtn').addEventListener('click', closeWhyModal);
+  el('whyLoginModal').addEventListener('click', (e) => {
+    if (e.target === el('whyLoginModal')) closeWhyModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !el('whyLoginModal').classList.contains('hidden')) {
+      closeWhyModal();
     }
+  });
 
-    const nowSec = Math.floor(Date.now() / 1000);
-    const accessPayload = decodeJwt(data.access_token);
-    const refreshPayload = decodeJwt(data.refresh_token);
-    const accessValid = accessPayload && accessPayload.exp > nowSec + 10;
-    const refreshValid = refreshPayload && refreshPayload.exp > nowSec + 10;
+  el('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showBanner('errorBanner', '');
+    showBanner('successBanner', '');
 
-    if (!accessValid && !refreshValid) {
-      throw new Error(`Token trong ${data.source || 'file HAR'} đã hết hạn. Vui lòng đăng nhập bằng tài khoản bên trên.`);
+    const username = el('usernameInput').value.trim();
+    const password = el('passwordInput').value;
+    const btn = el('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Đang đăng nhập...';
+
+    try {
+      const resp = await performLogin(username, password);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.access_token) {
+        const msg = data.error_description || data.error || data.message || `Đăng nhập thất bại (HTTP ${resp.status})`;
+        throw new Error(msg);
+      }
+
+      el('passwordInput').value = '';
+      localStorage.setItem(STORAGE_KEYS.token, data.access_token);
+      if (data.refresh_token) {
+        localStorage.setItem(STORAGE_KEYS.refreshToken, data.refresh_token);
+      }
+      sessionStorage.removeItem(STORAGE_KEYS.reauthFlag);
+
+      showBanner('successBanner', 'Đăng nhập thành công! Đang chuyển về màn hình theo dõi...');
+      setTimeout(() => {
+        window.location.replace('./index.html');
+      }, 400);
+    } catch (err) {
+      showBanner('errorBanner', err.message);
+      btn.disabled = false;
+      btn.textContent = 'Đăng nhập & Quay lại theo dõi';
     }
+  });
 
-    if (data.access_token) el('passwordInput').value = '';
-        localStorage.setItem(STORAGE_KEYS.token, data.access_token);
-    if (data.refresh_token) localStorage.setItem(STORAGE_KEYS.refreshToken, data.refresh_token);
-    sessionStorage.removeItem(STORAGE_KEYS.reauthFlag);
+  el('loadHarBtn').addEventListener('click', async () => {
+    showBanner('errorBanner', '');
+    showBanner('successBanner', '');
+    try {
+      const resp = await fetch('./api/har-token');
+      const data = await resp.json();
+      if (!data.found) {
+        throw new Error('Không tìm thấy access_token hoặc refresh_token trong các file .har.');
+      }
 
-    showBanner('successBanner', `Đã nạp token từ ${data.source}. Đang chuyển về trang theo dõi...`);
-    setTimeout(() => {
-      window.location.replace('./index.html');
-    }, 400);
-  } catch (err) {
-    showBanner('errorBanner', err.message);
-  }
-});
+      const nowSec = Math.floor(Date.now() / 1000);
+      const accessPayload = decodeJwt(data.access_token);
+      const refreshPayload = decodeJwt(data.refresh_token);
+      const accessValid = accessPayload && accessPayload.exp > nowSec + 10;
+      const refreshValid = refreshPayload && refreshPayload.exp > nowSec + 10;
+
+      if (!accessValid && !refreshValid) {
+        throw new Error(`Token trong ${data.source || 'file HAR'} đã hết hạn. Vui lòng đăng nhập bằng tài khoản bên trên.`);
+      }
+
+      if (data.access_token) localStorage.setItem(STORAGE_KEYS.token, data.access_token);
+      if (data.refresh_token) localStorage.setItem(STORAGE_KEYS.refreshToken, data.refresh_token);
+      sessionStorage.removeItem(STORAGE_KEYS.reauthFlag);
+
+      showBanner('successBanner', `Đã nạp token từ ${data.source}. Đang chuyển về trang theo dõi...`);
+      setTimeout(() => {
+        window.location.replace('./index.html');
+      }, 400);
+    } catch (err) {
+      showBanner('errorBanner', err.message);
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLogin);
+} else {
+  initLogin();
+}

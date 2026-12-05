@@ -5,7 +5,7 @@
   function initBackground() {
     if (document.getElementById('bg-canvas')) return;
 
-    const PIXEL_SIZE = 10; // CSS px per pixel-art block
+    const PIXEL_SIZE = 3.5; // ~12.25 px² area (= 10² * 2^-3)
 
     const canvas = document.createElement('canvas');
     canvas.id = 'bg-canvas';
@@ -101,7 +101,7 @@
       light: {
         baseTop: '#e8f1ff',
         baseBottom: '#d6e7ff',
-        gridLine: 'rgba(37, 99, 235, 0.065)',
+        gridLine: 'rgba(37, 99, 235, 0.04)',
         glow: [
           { r: 59, g: 130, b: 246, a: 0.22 },
           { r: 14, g: 165, b: 233, a: 0.18 },
@@ -117,7 +117,7 @@
       dark: {
         baseTop: '#060d1c',
         baseBottom: '#0b1933',
-        gridLine: 'rgba(147, 197, 253, 0.055)',
+        gridLine: 'rgba(147, 197, 253, 0.035)',
         glow: [
           { r: 37, g: 99, b: 235, a: 0.34 },
           { r: 14, g: 165, b: 233, a: 0.26 },

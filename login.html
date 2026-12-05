@@ -94,9 +94,24 @@
 
     .top-bar {
       display: flex;
-      justify-content: flex-end;
-      margin-bottom: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
     }
+    .gh-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .gh-pill a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .gh-pill a:hover { text-decoration: underline; }
     .theme-btn {
       border: 1px solid var(--border);
       background: var(--surface-muted);
@@ -252,9 +267,11 @@
   </style>
 </head>
 <body>
-<div>Open source web tool on <a href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">Github</a></div>
   <div class="card">
     <div class="top-bar">
+      <span class="gh-pill">
+        Open source on <a href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </span>
       <button class="theme-btn" id="themeBtn" type="button">🌙 Giao diện tối</button>
     </div>
 

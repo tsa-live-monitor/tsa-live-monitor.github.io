@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api-hust.khaothi.online https://keycloak.khaothi.online; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>TSA Live Monitor — Tình trạng phòng thi</title>
   <link rel="icon" href="./favicon.ico" type="image/x-icon" />
@@ -14,9 +17,51 @@
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const theme = saved || (prefersDark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
+
+      if (location.protocol.startsWith('http')) {
+        const url = new URL(location.href);
+        if (url.searchParams.has('_v')) {
+          url.searchParams.delete('_v');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        }
+
+        const bgVer = localStorage.getItem('tsa_bg_etag') || '1';
+        const s = document.createElement('script');
+        s.src = './bg.js?v=' + encodeURIComponent(bgVer);
+        s.defer = true;
+        document.head.appendChild(s);
+
+        Promise.all([
+          fetch('./index.html?_cb=' + Date.now(), { method: 'HEAD', cache: 'no-store' }),
+          fetch('./bg.js?_cb=' + Date.now(), { method: 'HEAD', cache: 'no-store' }),
+        ]).then(([rPage, rBg]) => {
+          if (!rPage.ok || !rBg.ok) return;
+          const pageTag = rPage.headers.get('etag') || rPage.headers.get('last-modified') || '';
+          const bgTag = rBg.headers.get('etag') || rBg.headers.get('last-modified') || '';
+          if (!pageTag && !bgTag) return;
+
+          const prevPage = localStorage.getItem('tsa_index_etag');
+          const prevBg = localStorage.getItem('tsa_bg_etag');
+          if (pageTag) localStorage.setItem('tsa_index_etag', pageTag);
+          if (bgTag) localStorage.setItem('tsa_bg_etag', bgTag);
+
+          const changed = (prevPage && pageTag && prevPage !== pageTag) || (prevBg && bgTag && prevBg !== bgTag);
+          const lastReload = Number(sessionStorage.getItem('tsa_just_updated') || 0);
+          if (changed && Date.now() - lastReload > 15000) {
+            sessionStorage.setItem('tsa_just_updated', String(Date.now()));
+            const nextUrl = new URL(location.href);
+            nextUrl.searchParams.set('_v', String(Date.now()));
+            location.replace(nextUrl.toString());
+          }
+        }).catch(() => {});
+      } else {
+        const s = document.createElement('script');
+        s.src = './bg.js';
+        s.defer = true;
+        document.head.appendChild(s);
+      }
     })();
   </script>
-  <script src="./bg.js" defer></script>
   <style>
     :root {
       --bg: #edf4ff;

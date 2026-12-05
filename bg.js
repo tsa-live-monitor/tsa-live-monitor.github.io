@@ -16,6 +16,8 @@
       'z-index: -1',
       'pointer-events: none',
       'display: block',
+      'transform: translateZ(0)',
+      'will-change: transform',
     ].join(';');
     document.body.prepend(canvas);
 
@@ -23,8 +25,9 @@
     if (!ctx) return;
 
     // Render at a gentle internal resolution and let GPU upscale smoothly -> ~15x less fill cost
-    const MAX_W = 680;
-    const SCALE = 0.42;
+    const MAX_W = 560;
+    const SCALE = 0.38;
+    const FRAME_INTERVAL_MS = 1000 / 30;
     let W = 480;
     let H = 270;
 
@@ -96,6 +99,7 @@
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let t = 0;
     let lastTs = 0;
+    let lastDrawTs = 0;
     let rafId = null;
 
     function drawWaveLayer(wave, time, palette) {
@@ -186,8 +190,13 @@
         rafId = null;
         return;
       }
+      if (lastDrawTs && ts - lastDrawTs < FRAME_INTERVAL_MS) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      lastDrawTs = ts;
       if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      const dt = Math.min(0.08, (ts - lastTs) / 1000);
       lastTs = ts;
       t += dt;
       drawFrame(t);

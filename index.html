@@ -20,8 +20,8 @@
   <style>
     :root {
       --bg: #edf4ff;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-muted: rgba(248, 250, 252, 0.85);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-muted: rgba(248, 250, 252, 0.92);
       --border: #e2e8f0;
       --text: #0f172a;
       --text-muted: #64748b;
@@ -60,8 +60,8 @@
 
     html[data-theme="dark"] {
       --bg: #070e1d;
-      --surface: rgba(30, 41, 59, 0.85);
-      --surface-muted: rgba(15, 23, 42, 0.85);
+      --surface: rgba(30, 41, 59, 0.93);
+      --surface-muted: rgba(15, 23, 42, 0.92);
       --border: #334155;
       --text: #f1f5f9;
       --text-muted: #94a3b8;
@@ -114,6 +114,8 @@
       max-width: 1240px;
       margin: 0 auto;
       padding: 20px 16px 48px;
+      position: relative;
+      z-index: 1;
     }
 
     /* Header */
@@ -507,6 +509,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
+      transform: translateZ(0);
     }
     table {
       width: 100%;

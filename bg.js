@@ -5,7 +5,7 @@
   function initBackground() {
     if (document.getElementById('bg-canvas')) return;
 
-    const PIXEL_SIZE = 3.5; // ~12.25 px² area (= 10² * 2^-3)
+    const PIXEL_SIZE = 10 / Math.sqrt(32); // ~3.125 px² area (= 10² * 2^-3 * 2^-2)
 
     const canvas = document.createElement('canvas');
     canvas.id = 'bg-canvas';
@@ -17,7 +17,7 @@
       'width: 100%',
       'height: 100%',
       'height: 100lvh',
-      'z-index: -2',
+      'z-index: -1',
       'pointer-events: none',
       'display: block',
       'image-rendering: -moz-crisp-edges',
@@ -28,28 +28,17 @@
       'will-change: transform',
     ].join(';');
 
-    // Static CSS pixel-grid seam overlay (0 JS cost per frame)
-    const grid = document.createElement('div');
-    grid.id = 'bg-pixel-grid';
-    grid.setAttribute('aria-hidden', 'true');
-    grid.style.cssText = [
-      'position: fixed',
-      'top: 0',
-      'left: 0',
-      'width: 100%',
-      'height: 100%',
-      'height: 100lvh',
-      'z-index: -1',
-      'pointer-events: none',
-      `background-size: ${PIXEL_SIZE}px ${PIXEL_SIZE}px`,
-      'transform: translateZ(0)',
-    ].join(';');
-
-    document.body.prepend(grid);
     document.body.prepend(canvas);
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    function disableSmoothing() {
+      ctx.imageSmoothingEnabled = false;
+      ctx.mozImageSmoothingEnabled = false;
+      ctx.webkitImageSmoothingEnabled = false;
+      ctx.msImageSmoothingEnabled = false;
+    }
 
     let W = 128;
     let H = 72;
@@ -81,7 +70,7 @@
       H = next.h;
       canvas.width = W;
       canvas.height = H;
-      ctx.imageSmoothingEnabled = false;
+      disableSmoothing();
       return true;
     }
 
@@ -136,19 +125,10 @@
       return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     }
 
-    function syncGridTheme() {
-      const line = PALETTES[currentTheme].gridLine;
-      grid.style.backgroundImage =
-        `linear-gradient(to right, ${line} 1px, transparent 1px), ` +
-        `linear-gradient(to bottom, ${line} 1px, transparent 1px)`;
-    }
-
     let currentTheme = getTheme();
-    syncGridTheme();
 
     const themeObserver = new MutationObserver(() => {
       currentTheme = getTheme();
-      syncGridTheme();
       if (reducedMotion) drawFrame(t);
     });
     themeObserver.observe(document.documentElement, {

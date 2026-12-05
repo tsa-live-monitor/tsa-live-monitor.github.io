@@ -348,6 +348,22 @@
       }
     }
 
+    function isJwtValid(jwt, bufferSec = 10) {
+      if (!jwt) return false;
+      const p = decodeJwt(jwt);
+      return Boolean(p && p.exp && p.exp > Math.floor(Date.now() / 1000) + bufferSec);
+    }
+
+    // Redirect immediately back to monitor if already logged in with a valid token/refresh token
+    (function redirectIfAlreadyLoggedIn() {
+      const savedToken = localStorage.getItem(STORAGE_KEYS.token) || '';
+      const savedRefresh = localStorage.getItem(STORAGE_KEYS.refreshToken) || '';
+      if (isJwtValid(savedToken, 5) || isJwtValid(savedRefresh, 10)) {
+        sessionStorage.removeItem(STORAGE_KEYS.reauthFlag);
+        window.location.replace('./index.html');
+      }
+    })();
+
     async function detectBackend() {
       try {
         const resp = await fetch('./api/har-token', { cache: 'no-store' });

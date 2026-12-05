@@ -464,6 +464,48 @@
 
     .hidden { display: none !important; }
 
+    /* Scroll Hint */
+    .scroll-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(0);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 30px;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      opacity: 1;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .scroll-hint:hover { background: var(--surface-muted); }
+    .scroll-hint.is-hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(10px);
+      pointer-events: none;
+    }
+    .scroll-arrow {
+      display: inline-block;
+      color: var(--primary);
+      animation: bounceDown 1.6s ease-in-out infinite;
+    }
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
     @media (max-width: 900px) {
       .metrics-strip { grid-template-columns: repeat(2, 1fr); }
       .features-grid { grid-template-columns: repeat(2, 1fr); }
@@ -685,5 +727,9 @@
       </div>
     </div>
   </div>
+
+  <button class="scroll-hint" id="scrollHint" type="button" aria-label="Cuộn xuống để xem thêm">
+    Cuộn xuống để xem thêm <span class="scroll-arrow" aria-hidden="true">&darr;</span>
+  </button>
 </body>
 </html>

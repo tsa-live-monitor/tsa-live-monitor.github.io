@@ -66,6 +66,20 @@ function initLanding() {
       closeWhyModal();
     }
   });
+
+  const scrollHint = el('scrollHint');
+  if (scrollHint) {
+    const syncScrollHint = () => {
+      const scrolled = window.scrollY > 80;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      scrollHint.classList.toggle('is-hidden', scrolled || atBottom);
+    };
+    syncScrollHint();
+    window.addEventListener('scroll', syncScrollHint, { passive: true });
+    scrollHint.addEventListener('click', () => {
+      window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: 'smooth' });
+    });
+  }
 }
 
 if (document.readyState === 'loading') {

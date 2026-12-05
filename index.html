@@ -516,7 +516,9 @@
       .container { padding: 12px 10px 40px; }
       .hero { padding: 24px 16px; }
       .compare-grid, .features-grid { grid-template-columns: 1fr; }
-      .nav-actions { width: 100%; justify-content: space-between; }
+      .nav-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+      .nav-actions a[target="_blank"] { width: 100%; font-size: 0.84rem; padding: 8px 12px; }
+      .nav-actions #themeBtn, .nav-actions .btn-primary { flex: 1; }
       .hero-cta .btn { width: 100%; }
       .modal-backdrop { padding: 12px; align-items: flex-end; }
       .modal-dialog { max-height: 86dvh; }

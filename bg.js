@@ -10,9 +10,11 @@
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = [
       'position: fixed',
-      'inset: 0',
+      'top: 0',
+      'left: 0',
       'width: 100%',
       'height: 100%',
+      'height: 100lvh',
       'z-index: -1',
       'pointer-events: none',
       'display: block',
@@ -21,7 +23,7 @@
     ].join(';');
     document.body.prepend(canvas);
 
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     // Render at a gentle internal resolution and let GPU upscale smoothly -> ~15x less fill cost
@@ -30,23 +32,49 @@
     const FRAME_INTERVAL_MS = 1000 / 30;
     let W = 480;
     let H = 270;
+    let lastVw = 0;
+    let lastVh = 0;
+    let t = 0;
 
-    function resize() {
+    function computeSize() {
       const vw = Math.max(320, window.innerWidth || 1280);
       const vh = Math.max(240, window.innerHeight || 720);
       const targetW = Math.min(MAX_W, Math.round(vw * SCALE));
       const ratio = targetW / vw;
-      W = targetW;
-      H = Math.max(180, Math.round(vh * ratio));
+      return {
+        vw,
+        vh,
+        w: targetW,
+        h: Math.max(180, Math.round(vh * ratio)),
+      };
+    }
+
+    function applySize(force) {
+      const next = computeSize();
+      // Ignore small vertical-only resize from mobile address bar show/hide during fast scroll
+      if (!force && lastVw > 0 && Math.abs(next.vw - lastVw) < 2 && Math.abs(next.vh - lastVh) < 180) {
+        return false;
+      }
+      lastVw = next.vw;
+      lastVh = next.vh;
+      if (canvas.width === next.w && canvas.height === next.h) return false;
+      W = next.w;
+      H = next.h;
       canvas.width = W;
       canvas.height = H;
+      return true;
     }
-    resize();
+
+    applySize(true);
 
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resize, 120);
+      resizeTimer = setTimeout(() => {
+        if (applySize(false)) {
+          drawFrame(t);
+        }
+      }, 150);
     });
 
     const PALETTES = {
@@ -97,7 +125,6 @@
     });
 
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let t = 0;
     let lastTs = 0;
     let lastDrawTs = 0;
     let rafId = null;

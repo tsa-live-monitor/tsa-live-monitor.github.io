@@ -675,6 +675,138 @@
       flex-shrink: 0;
     }
     .hidden { display: none !important; }
+
+    /* Mobile Optimization */
+    @media (max-width: 760px) {
+      .container {
+        padding: 12px 10px 36px;
+      }
+      .title-group h1 {
+        font-size: 1.18rem;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .card {
+        padding: 13px 12px;
+        margin-bottom: 12px;
+      }
+      .auth-summary .btn-row {
+        width: 100%;
+      }
+      .auth-summary .btn-row .btn {
+        flex: 1 1 auto;
+        min-height: 38px;
+      }
+      .controls-grid {
+        gap: 12px;
+      }
+      .control-item,
+      .control-item.grow {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+      .input, .select, .textarea {
+        font-size: 16px;
+      }
+      .controls-grid .btn-row {
+        width: 100%;
+      }
+      .controls-grid .btn-row .btn {
+        flex: 1 1 calc(50% - 4px);
+        min-height: 38px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .kpi-card {
+        padding: 10px 11px;
+      }
+      .kpi-value {
+        font-size: 1.25rem;
+      }
+      .search-sort {
+        width: 100%;
+      }
+      #searchInput,
+      #sortSelect {
+        width: 100% !important;
+      }
+
+      /* Transform table rows into clean mobile cards (no horizontal scroll) */
+      .table-wrap {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+      table, tbody {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      thead {
+        display: none;
+      }
+      tbody tr {
+        display: grid;
+        grid-template-columns: 44px 1fr auto;
+        grid-template-areas:
+          "pin name status"
+          "progress progress progress"
+          "stats stats stats";
+        gap: 8px 10px;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      tbody tr:last-child {
+        margin-bottom: 0;
+      }
+      tbody tr:has(> td[colspan]) {
+        display: block;
+      }
+      tbody tr > td {
+        border: none;
+        padding: 0;
+      }
+      tbody tr > td:nth-child(1) { grid-area: pin; }
+      tbody tr > td:nth-child(2) { grid-area: name; min-width: 0; }
+      tbody tr > td:nth-child(3) { grid-area: status; justify-self: end; }
+      tbody tr > td:nth-child(4) { grid-area: progress; min-width: 0; }
+
+      /* Compact stat cells below progress bar */
+      tbody tr > td:nth-child(n+5) {
+        display: none;
+      }
+      tbody tr > td.cell-mobile-stats {
+        grid-area: stats;
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border);
+        font-size: 0.78rem;
+      }
+      .mobile-stat-box {
+        background: var(--surface-muted);
+        border-radius: 8px;
+        padding: 5px 7px;
+      }
+      .mobile-stat-label {
+        display: block;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+      }
+    }
+    .cell-mobile-stats { display: none; }
   </style>
 </head>
 <body>
@@ -1538,6 +1670,7 @@
         <td class="num cell-avail"></td>
         <td class="cell-delta"></td>
         <td class="cell-updated" style="color:var(--text-muted); font-size:0.8rem; font-variant-numeric:tabular-nums;"></td>
+        <td class="cell-mobile-stats"></td>
       `;
       return tr;
     }
@@ -1604,6 +1737,14 @@
 
       const updatedShort = (s.updated_at || '').split(' ')[1] || s.updated_at || '-';
       tr.querySelector('.cell-updated').textContent = updatedShort;
+
+      const deltaLabel = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '—';
+      const deltaColor = delta > 0 ? 'var(--green)' : delta < 0 ? 'var(--red)' : 'var(--text-muted)';
+      tr.querySelector('.cell-mobile-stats').innerHTML = `
+        <div class="mobile-stat-box"><span class="mobile-stat-label">Đã ĐK / Max</span><span class="num">${count.toLocaleString('vi-VN')}/${max.toLocaleString('vi-VN')}</span></div>
+        <div class="mobile-stat-box"><span class="mobile-stat-label">Đã TT / Giữ</span><span class="num">${paid.toLocaleString('vi-VN')} / <span style="color:${held > 0 ? 'var(--orange)' : 'inherit'}">${held.toLocaleString('vi-VN')}</span></span></div>
+        <div class="mobile-stat-box"><span class="mobile-stat-label">Trống (${updatedShort})</span><span class="num" style="color:${avail > 0 ? 'var(--green)' : 'var(--red)'}">${avail.toLocaleString('vi-VN')}</span> <span style="color:${deltaColor}; font-weight:700;">(${deltaLabel})</span></div>
+      `;
     }
 
     function renderTable() {

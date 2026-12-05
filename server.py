@@ -114,13 +114,29 @@ class MonitorHandler(BaseHTTPRequestHandler):
         # Keep console output clean unless debugging is needed.
         pass
 
-    def _send_bytes(self, status: int, content_type: str, data: bytes) -> None:
+    STATIC_ASSETS = {
+        "/": ("index.html", "text/html; charset=utf-8"),
+        "/index.html": ("index.html", "text/html; charset=utf-8"),
+        "/login": ("login.html", "text/html; charset=utf-8"),
+        "/login.html": ("login.html", "text/html; charset=utf-8"),
+        "/favicon.ico": ("favicon.ico", "image/x-icon"),
+        "/bg.js": ("bg.js", "application/javascript; charset=utf-8"),
+        "/boot.js": ("boot.js", "application/javascript; charset=utf-8"),
+        "/app.js": ("app.js", "application/javascript; charset=utf-8"),
+        "/login.js": ("login.js", "application/javascript; charset=utf-8"),
+    }
+
+    def _send_bytes(self, status: int, content_type: str, data: bytes, send_body: bool = True) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
-        self.wfile.write(data)
+        if send_body:
+            self.wfile.write(data)
 
     def _send_json(self, status: int, payload: object) -> None:
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -152,13 +168,21 @@ class MonitorHandler(BaseHTTPRequestHandler):
         )
         self._send_bytes(status, ctype, body)
 
-    def _serve_html(self, filename: str) -> None:
+    def _serve_static(self, filename: str, content_type: str, send_body: bool = True) -> None:
         file_path = os.path.join(BASE_DIR, filename)
         if not os.path.isfile(file_path):
             self._send_json(404, {"error": f"{filename} not found"})
             return
         with open(file_path, "rb") as f:
-            self._send_bytes(200, "text/html; charset=utf-8", f.read())
+            self._send_bytes(200, content_type, f.read(), send_body=send_body)
+
+    def do_HEAD(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        asset = self.STATIC_ASSETS.get(parsed.path)
+        if asset:
+            self._serve_static(asset[0], asset[1], send_body=False)
+            return
+        self._send_bytes(404, "application/json; charset=utf-8", b"", send_body=False)
 
     def _read_json_body(self) -> dict | None:
         length = int(self.headers.get("Content-Length", "0") or 0)
@@ -188,30 +212,9 @@ class MonitorHandler(BaseHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        if path in ("/", "/index.html"):
-            self._serve_html("index.html")
-            return
-
-        if path in ("/login", "/login.html"):
-            self._serve_html("login.html")
-            return
-
-        if path == "/favicon.ico":
-            ico_path = os.path.join(BASE_DIR, "favicon.ico")
-            if not os.path.isfile(ico_path):
-                self._send_json(404, {"error": "favicon.ico not found"})
-                return
-            with open(ico_path, "rb") as f:
-                self._send_bytes(200, "image/x-icon", f.read())
-            return
-
-        if path == "/bg.js":
-            js_path = os.path.join(BASE_DIR, "bg.js")
-            if not os.path.isfile(js_path):
-                self._send_json(404, {"error": "bg.js not found"})
-                return
-            with open(js_path, "rb") as f:
-                self._send_bytes(200, "application/javascript; charset=utf-8", f.read())
+        if path in self.STATIC_ASSETS:
+            filename, ctype = self.STATIC_ASSETS[path]
+            self._serve_static(filename, ctype)
             return
 
         if path == "/api/har-token":

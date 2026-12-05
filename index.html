@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api-hust.khaothi.online https://keycloak.khaothi.online; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>TSA Live Monitor — Tình trạng phòng thi</title>
   <link rel="icon" href="./favicon.ico" type="image/x-icon" />
   <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon" />
@@ -689,14 +691,14 @@
           <label class="field-label" for="tokenInput">
             Access Token (JWT Bearer — có thể dán kèm hoặc không kèm chữ "Bearer ")
           </label>
-          <textarea class="textarea" id="tokenInput" placeholder="Dán Bearer token (eyJhbGciOiJSUzI1NiIs...) vào đây"></textarea>
+          <textarea class="textarea" id="tokenInput" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Dán Bearer token (eyJhbGciOiJSUzI1NiIs...) vào đây"></textarea>
         </div>
 
         <div>
           <label class="field-label" for="refreshInput">
             Refresh Token (tự động gia hạn trước khi hết hạn 60 phút, hạn tối đa 24 giờ)
           </label>
-          <input class="input" id="refreshInput" type="password" placeholder="Dán refresh_token Keycloak (tự có khi đăng nhập qua trang Đăng nhập TSA)" />
+          <input class="input" id="refreshInput" type="text" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security: disc;" placeholder="Dán refresh_token Keycloak (tự có khi đăng nhập qua trang Đăng nhập TSA)" />
         </div>
 
         <div class="dropzone" id="harDropzone">
@@ -1309,7 +1311,10 @@
         const exams = sortExamsLatestFirst(rawExams);
         const current = state.examId;
         select.innerHTML = exams
-          .map((ex, idx) => `<option value="${ex.id}">${escapeHtml(ex.name)}${idx === 0 ? ' (Mới nhất)' : ''} (ID: ${ex.id})</option>`)
+          .map((ex, idx) => {
+            const safeId = escapeHtml(ex.id);
+            return `<option value="${safeId}">${escapeHtml(ex.name)}${idx === 0 ? ' (Mới nhất)' : ''} (ID: ${safeId})</option>`;
+          })
           .join('');
 
         const hasCurrent = !forceLatest && current && exams.some((e) => String(e.id) === String(current));
@@ -1456,11 +1461,12 @@
     }
 
     function createSiteRow(siteId) {
+      const safeId = Number(siteId) || 0;
       const tr = document.createElement('tr');
-      tr.dataset.siteId = String(siteId);
+      tr.dataset.siteId = String(safeId);
       tr.innerHTML = `
         <td>
-          <button type="button" class="pin-btn" data-pin-id="${siteId}" title="Ghim để nhận cảnh báo khi có chỗ trống">☆</button>
+          <button type="button" class="pin-btn" data-pin-id="${safeId}" title="Ghim để nhận cảnh báo khi có chỗ trống">☆</button>
         </td>
         <td><div class="site-name"><span class="site-title"></span><span class="badge badge-amber held-badge hidden">Đang giữ chỗ</span></div></td>
         <td class="cell-status"></td>

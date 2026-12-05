@@ -5,7 +5,9 @@
   function initBackground() {
     if (document.getElementById('bg-canvas')) return;
 
-    const PIXEL_SIZE = 10 / Math.sqrt(32); // ~3.125 px² area (= 10² * 2^-3 * 2^-2)
+    const BASE_PIXEL_SIZE = 10 / Math.sqrt(32); // ~1.77 CSS px (~3.125 px² area)
+    let gridCssStep = 2;
+    let lineCssWidth = '1px';
 
     const canvas = document.createElement('canvas');
     canvas.id = 'bg-canvas';
@@ -17,7 +19,7 @@
       'width: 100%',
       'height: 100%',
       'height: 100lvh',
-      'z-index: -1',
+      'z-index: -2',
       'pointer-events: none',
       'display: block',
       'image-rendering: -moz-crisp-edges',
@@ -28,6 +30,23 @@
       'will-change: transform',
     ].join(';');
 
+    // Crisp physical-pixel-aligned CSS grid (zero subpixel anti-aliasing/interpolation)
+    const grid = document.createElement('div');
+    grid.id = 'bg-pixel-grid';
+    grid.setAttribute('aria-hidden', 'true');
+    grid.style.cssText = [
+      'position: fixed',
+      'top: 0',
+      'left: 0',
+      'width: 100%',
+      'height: 100%',
+      'height: 100lvh',
+      'z-index: -1',
+      'pointer-events: none',
+      'transform: translateZ(0)',
+    ].join(';');
+
+    document.body.prepend(grid);
     document.body.prepend(canvas);
 
     const ctx = canvas.getContext('2d');
@@ -49,13 +68,22 @@
     function computeSize() {
       const vw = Math.max(320, window.innerWidth || 1280);
       const vh = Math.max(240, window.innerHeight || 720);
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      // Snap cell size & 1px line to exact physical device pixels so CSS grid never blurs
+      const physicalStep = Math.max(2, Math.round(BASE_PIXEL_SIZE * dpr));
+      const step = physicalStep / dpr;
+      const lineW = (1 / dpr) + 'px';
       return {
         vw,
         vh,
-        w: Math.max(32, Math.ceil(vw / PIXEL_SIZE)),
-        h: Math.max(24, Math.ceil(vh / PIXEL_SIZE)),
+        step,
+        lineW,
+        w: Math.max(32, Math.ceil(vw / step)),
+        h: Math.max(24, Math.ceil(vh / step)),
       };
     }
+
+    let gridReady = false;
 
     function applySize(force) {
       const next = computeSize();
@@ -65,6 +93,10 @@
       }
       lastVw = next.vw;
       lastVh = next.vh;
+      gridCssStep = next.step;
+      lineCssWidth = next.lineW;
+      grid.style.backgroundSize = `${gridCssStep}px ${gridCssStep}px`;
+      if (gridReady) syncGridTheme();
       if (canvas.width === next.w && canvas.height === next.h) return false;
       W = next.w;
       H = next.h;
@@ -125,10 +157,20 @@
       return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     }
 
+    function syncGridTheme() {
+      const line = PALETTES[currentTheme].gridLine;
+      grid.style.backgroundImage =
+        `linear-gradient(to right, ${line} 0, ${line} ${lineCssWidth}, transparent ${lineCssWidth}, transparent 100%), ` +
+        `linear-gradient(to bottom, ${line} 0, ${line} ${lineCssWidth}, transparent ${lineCssWidth}, transparent 100%)`;
+    }
+
     let currentTheme = getTheme();
+    gridReady = true;
+    syncGridTheme();
 
     const themeObserver = new MutationObserver(() => {
       currentTheme = getTheme();
+      syncGridTheme();
       if (reducedMotion) drawFrame(t);
     });
     themeObserver.observe(document.documentElement, {

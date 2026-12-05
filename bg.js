@@ -1,9 +1,11 @@
-// bg.js — Lightweight animated ocean-wave background (Light & Dark mode)
-// Tự động thích nghi theo data-theme="light" | "dark" trên <html>
+// bg.js — Crisp pixel-art ocean-wave background with dynamic adaptive FPS (Light & Dark mode)
+// Cross-browser support: Chrome, Edge, Safari, Firefox (desktop & mobile)
 
 (function () {
   function initBackground() {
     if (document.getElementById('bg-canvas')) return;
+
+    const PIXEL_SIZE = 10; // CSS px per pixel-art block
 
     const canvas = document.createElement('canvas');
     canvas.id = 'bg-canvas';
@@ -15,23 +17,42 @@
       'width: 100%',
       'height: 100%',
       'height: 100lvh',
-      'z-index: -1',
+      'z-index: -2',
       'pointer-events: none',
       'display: block',
+      'image-rendering: -moz-crisp-edges',
+      'image-rendering: -webkit-crisp-edges',
+      'image-rendering: pixelated',
+      'image-rendering: crisp-edges',
       'transform: translateZ(0)',
       'will-change: transform',
     ].join(';');
+
+    // Static CSS pixel-grid seam overlay (0 JS cost per frame)
+    const grid = document.createElement('div');
+    grid.id = 'bg-pixel-grid';
+    grid.setAttribute('aria-hidden', 'true');
+    grid.style.cssText = [
+      'position: fixed',
+      'top: 0',
+      'left: 0',
+      'width: 100%',
+      'height: 100%',
+      'height: 100lvh',
+      'z-index: -1',
+      'pointer-events: none',
+      `background-size: ${PIXEL_SIZE}px ${PIXEL_SIZE}px`,
+      'transform: translateZ(0)',
+    ].join(';');
+
+    document.body.prepend(grid);
     document.body.prepend(canvas);
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Render at a gentle internal resolution and let GPU upscale smoothly -> ~15x less fill cost
-    const MAX_W = 560;
-    const SCALE = 0.38;
-    const FRAME_INTERVAL_MS = 1000 / 60;
-    let W = 480;
-    let H = 270;
+    let W = 128;
+    let H = 72;
     let lastVw = 0;
     let lastVh = 0;
     let t = 0;
@@ -39,19 +60,17 @@
     function computeSize() {
       const vw = Math.max(320, window.innerWidth || 1280);
       const vh = Math.max(240, window.innerHeight || 720);
-      const targetW = Math.min(MAX_W, Math.round(vw * SCALE));
-      const ratio = targetW / vw;
       return {
         vw,
         vh,
-        w: targetW,
-        h: Math.max(180, Math.round(vh * ratio)),
+        w: Math.max(32, Math.ceil(vw / PIXEL_SIZE)),
+        h: Math.max(24, Math.ceil(vh / PIXEL_SIZE)),
       };
     }
 
     function applySize(force) {
       const next = computeSize();
-      // Ignore small vertical-only resize from mobile address bar show/hide during fast scroll
+      // Ignore minor vertical-only resize from mobile URL bar show/hide during fast scroll
       if (!force && lastVw > 0 && Math.abs(next.vw - lastVw) < 2 && Math.abs(next.vh - lastVh) < 180) {
         return false;
       }
@@ -62,6 +81,7 @@
       H = next.h;
       canvas.width = W;
       canvas.height = H;
+      ctx.imageSmoothingEnabled = false;
       return true;
     }
 
@@ -79,34 +99,36 @@
 
     const PALETTES = {
       light: {
-        baseTop: '#edf4ff',
-        baseBottom: '#dcebff',
+        baseTop: '#e8f1ff',
+        baseBottom: '#d6e7ff',
+        gridLine: 'rgba(37, 99, 235, 0.065)',
         glow: [
-          { r: 59, g: 130, b: 246, a: 0.16 },
-          { r: 14, g: 165, b: 233, a: 0.14 },
+          { r: 59, g: 130, b: 246, a: 0.22 },
+          { r: 14, g: 165, b: 233, a: 0.18 },
         ],
         waves: [
-          { top: 'rgba(37, 99, 235, 0.13)', bottom: 'rgba(37, 99, 235, 0.02)', amp: 0.055, freq: 2.1, speed: 0.95, y: 0.42, phase: 0.0 },
-          { top: 'rgba(14, 165, 233, 0.14)', bottom: 'rgba(59, 130, 246, 0.03)', amp: 0.048, freq: 2.8, speed: -1.25, y: 0.56, phase: 1.7 },
-          { top: 'rgba(59, 130, 246, 0.15)', bottom: 'rgba(29, 78, 216, 0.04)', amp: 0.042, freq: 3.4, speed: 1.55, y: 0.70, phase: 3.2 },
-          { top: 'rgba(2, 132, 199, 0.12)', bottom: 'rgba(37, 99, 235, 0.06)', amp: 0.035, freq: 4.1, speed: -1.80, y: 0.84, phase: 4.8 },
+          { top: 'rgba(37, 99, 235, 0.16)', bottom: 'rgba(37, 99, 235, 0.04)', amp: 0.060, freq: 2.1, speed: 1.05, y: 0.40, phase: 0.0 },
+          { top: 'rgba(14, 165, 233, 0.17)', bottom: 'rgba(59, 130, 246, 0.05)', amp: 0.052, freq: 2.8, speed: -1.35, y: 0.55, phase: 1.7 },
+          { top: 'rgba(59, 130, 246, 0.18)', bottom: 'rgba(29, 78, 216, 0.06)', amp: 0.044, freq: 3.4, speed: 1.65, y: 0.70, phase: 3.2 },
+          { top: 'rgba(2, 132, 199, 0.15)', bottom: 'rgba(37, 99, 235, 0.08)', amp: 0.036, freq: 4.1, speed: -1.90, y: 0.84, phase: 4.8 },
         ],
-        crest: 'rgba(37, 99, 235, 0.14)',
+        crest: 'rgba(37, 99, 235, 0.28)',
       },
       dark: {
-        baseTop: '#070e1d',
-        baseBottom: '#0b1830',
+        baseTop: '#060d1c',
+        baseBottom: '#0b1933',
+        gridLine: 'rgba(147, 197, 253, 0.055)',
         glow: [
-          { r: 37, g: 99, b: 235, a: 0.28 },
-          { r: 14, g: 165, b: 233, a: 0.22 },
+          { r: 37, g: 99, b: 235, a: 0.34 },
+          { r: 14, g: 165, b: 233, a: 0.26 },
         ],
         waves: [
-          { top: 'rgba(29, 78, 216, 0.24)', bottom: 'rgba(15, 23, 42, 0.02)', amp: 0.055, freq: 2.1, speed: 0.95, y: 0.40, phase: 0.0 },
-          { top: 'rgba(37, 99, 235, 0.22)', bottom: 'rgba(14, 165, 233, 0.04)', amp: 0.048, freq: 2.8, speed: -1.25, y: 0.55, phase: 1.7 },
-          { top: 'rgba(14, 165, 233, 0.18)', bottom: 'rgba(37, 99, 235, 0.06)', amp: 0.042, freq: 3.4, speed: 1.55, y: 0.70, phase: 3.2 },
-          { top: 'rgba(56, 189, 248, 0.14)', bottom: 'rgba(29, 78, 216, 0.08)', amp: 0.035, freq: 4.1, speed: -1.80, y: 0.84, phase: 4.8 },
+          { top: 'rgba(29, 78, 216, 0.28)', bottom: 'rgba(15, 23, 42, 0.04)', amp: 0.060, freq: 2.1, speed: 1.05, y: 0.38, phase: 0.0 },
+          { top: 'rgba(37, 99, 235, 0.25)', bottom: 'rgba(14, 165, 233, 0.06)', amp: 0.052, freq: 2.8, speed: -1.35, y: 0.54, phase: 1.7 },
+          { top: 'rgba(14, 165, 233, 0.22)', bottom: 'rgba(37, 99, 235, 0.08)', amp: 0.044, freq: 3.4, speed: 1.65, y: 0.69, phase: 3.2 },
+          { top: 'rgba(56, 189, 248, 0.18)', bottom: 'rgba(29, 78, 216, 0.10)', amp: 0.036, freq: 4.1, speed: -1.90, y: 0.84, phase: 4.8 },
         ],
-        crest: 'rgba(96, 165, 250, 0.18)',
+        crest: 'rgba(96, 165, 250, 0.30)',
       },
     };
 
@@ -114,9 +136,19 @@
       return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     }
 
+    function syncGridTheme() {
+      const line = PALETTES[currentTheme].gridLine;
+      grid.style.backgroundImage =
+        `linear-gradient(to right, ${line} 1px, transparent 1px), ` +
+        `linear-gradient(to bottom, ${line} 1px, transparent 1px)`;
+    }
+
     let currentTheme = getTheme();
+    syncGridTheme();
+
     const themeObserver = new MutationObserver(() => {
       currentTheme = getTheme();
+      syncGridTheme();
       if (reducedMotion) drawFrame(t);
     });
     themeObserver.observe(document.documentElement, {
@@ -124,73 +156,67 @@
       attributeFilter: ['data-theme'],
     });
 
-    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let lastTs = 0;
-    let lastDrawTs = 0;
-    let rafId = null;
-
     function drawWaveLayer(wave, time, palette) {
       const baseY = wave.y * H;
       const amp = wave.amp * H;
-      const steps = 26;
-      const dx = W / steps;
+      let minY = H;
 
-      ctx.beginPath();
-      let firstY = baseY;
-      for (let i = 0; i <= steps; i++) {
-        const nx = i / steps;
-        const x = i * dx;
-        // Layered harmonics give natural ocean swell + surface ripple
-        const y =
+      // Pixel-stepped columns (snap each column to integer pixel height)
+      const colHeights = new Int16Array(W);
+      for (let x = 0; x < W; x++) {
+        const nx = x / W;
+        const rawY =
           baseY +
           Math.sin(nx * Math.PI * wave.freq + time * wave.speed + wave.phase) * amp +
           Math.cos(nx * Math.PI * (wave.freq * 1.65) - time * (wave.speed * 0.8) + wave.phase * 0.7) * (amp * 0.36);
-
-        if (i === 0) {
-          firstY = y;
-          ctx.moveTo(0, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
+        const py = Math.max(0, Math.min(H, Math.round(rawY)));
+        colHeights[x] = py;
+        if (py < minY) minY = py;
       }
 
-      // Subtle crest highlight along the wave ridge
-      ctx.strokeStyle = palette.crest;
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-
-      ctx.lineTo(W, H);
-      ctx.lineTo(0, H);
-      ctx.closePath();
-
-      const grad = ctx.createLinearGradient(0, firstY - amp, 0, H);
+      const grad = ctx.createLinearGradient(0, minY, 0, H);
       grad.addColorStop(0, wave.top);
       grad.addColorStop(1, wave.bottom);
       ctx.fillStyle = grad;
-      ctx.fill();
+
+      for (let x = 0; x < W; x++) {
+        const py = colHeights[x];
+        if (py < H) {
+          ctx.fillRect(x, py, 1, H - py);
+        }
+      }
+
+      // 1-pixel crest highlight along the stepped ridge
+      ctx.fillStyle = palette.crest;
+      for (let x = 0; x < W; x++) {
+        const py = colHeights[x];
+        if (py >= 0 && py < H) {
+          ctx.fillRect(x, py, 1, 1);
+        }
+      }
     }
 
     function drawFrame(time) {
       const pal = PALETTES[currentTheme];
 
-      // 1. Base ocean sky/deep-sea gradient
-      const bgGrad = ctx.createLinearGradient(0, 0, W * 0.2, H);
+      // 1. Base ocean gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, Math.round(W * 0.25), H);
       bgGrad.addColorStop(0, pal.baseTop);
       bgGrad.addColorStop(1, pal.baseBottom);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // 2. Two fast drifting ocean-blue ambient glows
+      // 2. Drifting pixel-snapped ocean glows
       const glowCoords = [
         {
-          cx: (0.28 + Math.sin(time * 0.55) * 0.18) * W,
-          cy: (0.26 + Math.cos(time * 0.42) * 0.12) * H,
-          rad: Math.max(W, H) * 0.48,
+          cx: Math.round((0.28 + Math.sin(time * 0.55) * 0.18) * W),
+          cy: Math.round((0.26 + Math.cos(time * 0.42) * 0.12) * H),
+          rad: Math.round(Math.max(W, H) * 0.48),
         },
         {
-          cx: (0.74 + Math.cos(time * 0.48) * 0.18) * W,
-          cy: (0.34 + Math.sin(time * 0.62) * 0.14) * H,
-          rad: Math.max(W, H) * 0.44,
+          cx: Math.round((0.74 + Math.cos(time * 0.48) * 0.18) * W),
+          cy: Math.round((0.34 + Math.sin(time * 0.62) * 0.14) * H),
+          rad: Math.round(Math.max(W, H) * 0.44),
         },
       ];
       for (let i = 0; i < pal.glow.length; i++) {
@@ -201,38 +227,78 @@
         rg.addColorStop(0.55, `rgba(${g.r},${g.g},${g.b},${(g.a * 0.35).toFixed(3)})`);
         rg.addColorStop(1, `rgba(${g.r},${g.g},${g.b},0)`);
         ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.arc(c.cx, c.cy, c.rad, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(0, 0, W, H);
       }
 
-      // 3. Flowing ocean wave layers
+      // 3. Stepped pixel-art ocean wave layers
       for (let i = 0; i < pal.waves.length; i++) {
         drawWaveLayer(pal.waves[i], time, pal);
       }
     }
+
+    // Dynamic Adaptive FPS: starts from hardware hints and adapts in real time to device frame times
+    const nowFn = typeof performance !== 'undefined' && performance.now ? () => performance.now() : () => Date.now();
+    const cores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 4;
+    const mem = typeof navigator !== 'undefined' && navigator.deviceMemory ? navigator.deviceMemory : 4;
+    const saveData = Boolean(typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData);
+
+    // 0 = native rAF (60/90/120/144fps), or throttle interval in ms when device needs headroom
+    let targetIntervalMs = saveData || cores <= 2 || mem <= 2 ? 1000 / 30 : 0;
+    let avgDrawMs = 1;
+    let avgRafGapMs = 16.7;
+    let lastRafTs = 0;
+    let lastDrawTs = 0;
+    let lastSimTs = 0;
+    let rafId = null;
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function loop(ts) {
       if (document.hidden) {
         rafId = null;
         return;
       }
-      if (lastDrawTs && ts - lastDrawTs < FRAME_INTERVAL_MS) {
+
+      if (lastRafTs) {
+        const gap = ts - lastRafTs;
+        if (gap < 250) avgRafGapMs = avgRafGapMs * 0.9 + gap * 0.1;
+      }
+      lastRafTs = ts;
+
+      if (targetIntervalMs > 0 && lastDrawTs && ts - lastDrawTs < targetIntervalMs) {
         rafId = requestAnimationFrame(loop);
         return;
       }
+
       lastDrawTs = ts;
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.08, (ts - lastTs) / 1000);
-      lastTs = ts;
+      if (!lastSimTs) lastSimTs = ts;
+      const dt = Math.min(0.08, (ts - lastSimTs) / 1000);
+      lastSimTs = ts;
       t += dt;
+
+      const t0 = nowFn();
       drawFrame(t);
+      const drawCost = nowFn() - t0;
+      avgDrawMs = avgDrawMs * 0.85 + drawCost * 0.15;
+
+      // Adapt FPS dynamically based on real device performance
+      if (!saveData) {
+        if (avgDrawMs > 8 || avgRafGapMs > 38) {
+          targetIntervalMs = 1000 / 24;
+        } else if (avgDrawMs > 4.5 || avgRafGapMs > 25) {
+          targetIntervalMs = 1000 / 30;
+        } else if (avgDrawMs < 2.5 && avgRafGapMs < 20) {
+          targetIntervalMs = 0; // Full native display refresh rate (60/90/120/144fps)
+        }
+      }
+
       rafId = requestAnimationFrame(loop);
     }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !reducedMotion && !rafId) {
-        lastTs = 0;
+        lastRafTs = 0;
+        lastSimTs = 0;
         rafId = requestAnimationFrame(loop);
       }
     });

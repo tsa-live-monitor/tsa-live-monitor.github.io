@@ -117,6 +117,8 @@ class MonitorHandler(BaseHTTPRequestHandler):
     STATIC_ASSETS = {
         "/": ("index.html", "text/html; charset=utf-8"),
         "/index.html": ("index.html", "text/html; charset=utf-8"),
+        "/monitor": ("monitor.html", "text/html; charset=utf-8"),
+        "/monitor.html": ("monitor.html", "text/html; charset=utf-8"),
         "/login": ("login.html", "text/html; charset=utf-8"),
         "/login.html": ("login.html", "text/html; charset=utf-8"),
         "/favicon.ico": ("favicon.ico", "image/x-icon"),
@@ -124,6 +126,7 @@ class MonitorHandler(BaseHTTPRequestHandler):
         "/boot.js": ("boot.js", "application/javascript; charset=utf-8"),
         "/app.js": ("app.js", "application/javascript; charset=utf-8"),
         "/login.js": ("login.js", "application/javascript; charset=utf-8"),
+        "/landing.js": ("landing.js", "application/javascript; charset=utf-8"),
     }
 
     def _send_bytes(self, status: int, content_type: str, data: bytes, send_body: bool = True) -> None:

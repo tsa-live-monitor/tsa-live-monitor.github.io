@@ -51,7 +51,7 @@ function isJwtValid(jwt, bufferSec = 10) {
   const savedRefresh = localStorage.getItem(STORAGE_KEYS.refreshToken) || '';
   if (isJwtValid(savedToken, 5) || isJwtValid(savedRefresh, 10)) {
     sessionStorage.removeItem(STORAGE_KEYS.reauthFlag);
-    window.location.replace('./index.html');
+    window.location.replace('./monitor.html');
   }
 })();
 
@@ -159,7 +159,7 @@ function initLogin() {
 
       showBanner('successBanner', 'Đăng nhập thành công! Đang chuyển về màn hình theo dõi...');
       setTimeout(() => {
-        window.location.replace('./index.html');
+        window.location.replace('./monitor.html');
       }, 400);
     } catch (err) {
       showBanner('errorBanner', err.message);
@@ -194,7 +194,7 @@ function initLogin() {
 
       showBanner('successBanner', `Đã nạp token từ ${data.source}. Đang chuyển về trang theo dõi...`);
       setTimeout(() => {
-        window.location.replace('./index.html');
+        window.location.replace('./monitor.html');
       }, 400);
     } catch (err) {
       showBanner('errorBanner', err.message);

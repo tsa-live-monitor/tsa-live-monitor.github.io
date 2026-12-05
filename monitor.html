@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api-hust.khaothi.online https://keycloak.khaothi.online; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>TSA Live Monitor — Tình trạng phòng thi</title>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon" />
+  <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon" />
+  <script src="./boot.js" data-page-name="monitor.html" data-app-script="app.js"></script>
+  <style>
+    :root {
+      --bg: #edf4ff;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-muted: rgba(248, 250, 252, 0.92);
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --orange-text: #c2410c;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --blue-bg: #dbeafe;
+      --blue-text: #1d4ed8;
+      --gray-bg: #e2e8f0;
+      --gray-text: #475569;
+      --track-bg: #e2e8f0;
+      --code-bg: #e2e8f0;
+      --help-bg: #f8fafc;
+      --help-text: #334155;
+      --active-btn-bg: #eff6ff;
+      --notice-bg: #eff6ff;
+      --notice-border: #bfdbfe;
+      --notice-text: #1e40af;
+      --flash-up: #bbf7d0;
+      --flash-down: #fecaca;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --modal-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      --radius: 12px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070e1d;
+      --surface: rgba(30, 41, 59, 0.93);
+      --surface-muted: rgba(15, 23, 42, 0.92);
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --green-text: #86efac;
+      --orange: #fb923c;
+      --orange-bg: rgba(249, 115, 22, 0.18);
+      --orange-text: #fdba74;
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --red-text: #fca5a5;
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+      --amber-text: #fde68a;
+      --blue-bg: rgba(59, 130, 246, 0.2);
+      --blue-text: #93c5fd;
+      --gray-bg: #334155;
+      --gray-text: #cbd5e1;
+      --track-bg: #334155;
+      --code-bg: #334155;
+      --help-bg: #0f172a;
+      --help-text: #cbd5e1;
+      --active-btn-bg: rgba(59, 130, 246, 0.18);
+      --notice-bg: rgba(59, 130, 246, 0.12);
+      --notice-border: rgba(59, 130, 246, 0.35);
+      --notice-text: #93c5fd;
+      --flash-up: rgba(34, 197, 94, 0.25);
+      --flash-down: rgba(239, 68, 68, 0.25);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --modal-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      position: relative;
+      z-index: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: transparent;
+      color: var(--text);
+      line-height: 1.5;
+      transition: color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .dot.live {
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+      animation: pulse 1.8s infinite;
+    }
+    .dot.paused { background: var(--amber); }
+    .dot.error { background: var(--red); }
+
+    .gh-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .gh-link:hover { text-decoration: underline; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Auth Bar */
+    .auth-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .auth-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-orange { background: var(--orange-bg); color: var(--orange-text); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-gray { background: var(--gray-bg); color: var(--gray-text); }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+      min-height: 74px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid rgba(59, 130, 246, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--red-text);
+    }
+    .btn-danger:hover {
+      filter: brightness(0.96);
+    }
+    .btn-active {
+      background: var(--active-btn-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Popup Modal for Token Config */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 1;
+      transition: opacity 0.18s ease;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90dvh;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--modal-shadow);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      animation: modalIn 0.16s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .modal-body {
+      overflow-y: auto;
+      flex: 1 1 auto;
+      padding: 16px 20px 20px;
+      display: grid;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+    }
+    .modal-body::-webkit-scrollbar {
+      width: 8px;
+    }
+    .modal-body::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 6px 0;
+    }
+    .modal-body::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.55);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .modal-body::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(100, 116, 139, 0.8);
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--text-muted);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      text-align: center;
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--active-btn-bg);
+      color: var(--primary);
+    }
+
+    .help-box {
+      background: var(--help-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--help-text);
+    }
+    .help-box code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+    .help-box a {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 150px;
+    }
+    .control-item.grow { flex: 1 1 260px; }
+
+    .network-notice {
+      margin-top: 10px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      color: var(--notice-text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* KPI Summary */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .search-sort {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transform: translateZ(0);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+    th {
+      background: var(--surface-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-muted); }
+    tbody tr.flash-up { animation: flashGreen 1.8s ease; }
+    tbody tr.flash-down { animation: flashRed 1.8s ease; }
+
+    @keyframes flashGreen {
+      0% { background-color: var(--flash-up); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashRed {
+      0% { background-color: var(--flash-down); }
+      100% { background-color: transparent; }
+    }
+
+    /* Large, non-sticky Pin Button */
+    .pin-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      cursor: pointer;
+      font-size: 1.35rem;
+      line-height: 1;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .pin-btn:hover {
+      border-color: #f59e0b;
+      color: #f59e0b;
+      background: var(--amber-bg);
+    }
+    .pin-btn:active {
+      transform: scale(0.92);
+    }
+    .pin-btn.pinned {
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--amber-bg);
+    }
+
+    .site-name {
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-wrap {
+      min-width: 170px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .delta-up { color: var(--green); font-weight: 700; font-size: 0.8rem; }
+    .delta-down { color: var(--red); font-weight: 700; font-size: 0.8rem; }
+
+    /* Log */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      display: grid;
+      gap: 6px;
+    }
+    .log-item {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .log-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .error-banner {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .error-banner.show { display: block; }
+    .notify-banner {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .notify-banner.show { display: flex; }
+    .notify-banner-close {
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: transparent;
+      color: inherit;
+      border-radius: 6px;
+      padding: 2px 8px;
+      cursor: pointer;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .hidden { display: none !important; }
+
+    /* Mobile Optimization */
+    @media (max-width: 760px) {
+      .container {
+        padding: 12px 10px 36px;
+      }
+      .title-group h1 {
+        font-size: 1.18rem;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .card {
+        padding: 13px 12px;
+        margin-bottom: 12px;
+      }
+      .auth-summary .btn-row {
+        width: 100%;
+      }
+      .auth-summary .btn-row .btn {
+        flex: 1 1 auto;
+        min-height: 38px;
+      }
+      .controls-grid {
+        gap: 12px;
+      }
+      .control-item,
+      .control-item.grow {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+      .input, .select, .textarea {
+        font-size: 16px;
+      }
+      .controls-grid .btn-row {
+        width: 100%;
+      }
+      .controls-grid .btn-row .btn {
+        flex: 1 1 calc(50% - 4px);
+        min-height: 38px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .kpi-card {
+        padding: 10px 11px;
+      }
+      .kpi-value {
+        font-size: 1.25rem;
+      }
+      .search-sort {
+        width: 100%;
+      }
+      #searchInput,
+      #sortSelect {
+        width: 100% !important;
+      }
+
+      /* Transform table rows into clean mobile cards (no horizontal scroll) */
+      .table-wrap {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+      table, tbody {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      thead {
+        display: none;
+      }
+      tbody tr {
+        display: grid;
+        grid-template-columns: 44px 1fr auto;
+        grid-template-areas:
+          "pin name status"
+          "progress progress progress"
+          "stats stats stats";
+        gap: 8px 10px;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      tbody tr:last-child {
+        margin-bottom: 0;
+      }
+      tbody tr:has(> td[colspan]) {
+        display: block;
+      }
+      tbody tr > td {
+        border: none;
+        padding: 0;
+      }
+      tbody tr > td:nth-child(1) { grid-area: pin; }
+      tbody tr > td:nth-child(2) { grid-area: name; min-width: 0; }
+      tbody tr > td:nth-child(3) { grid-area: status; justify-self: end; }
+      tbody tr > td:nth-child(4) { grid-area: progress; min-width: 0; }
+
+      /* Compact stat cells below progress bar */
+      tbody tr > td:nth-child(n+5) {
+        display: none;
+      }
+      tbody tr > td.cell-mobile-stats {
+        grid-area: stats;
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border);
+        font-size: 0.78rem;
+      }
+      .mobile-stat-box {
+        background: var(--surface-muted);
+        border-radius: 8px;
+        padding: 5px 7px;
+      }
+      .mobile-stat-label {
+        display: block;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+      }
+    }
+    .cell-mobile-stats { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-group">
+        <h1>
+          <span>TSA Live Monitor</span>
+        </h1>
+        <div class="subtitle">
+          Theo dõi trực tiếp chỗ trống &amp; giữ chỗ của các điểm thi Đánh giá tư duy (HUST) ·
+          <a class="gh-link" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">⭐ Star repo trên GitHub</a>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="btn" id="themeBtn" type="button" style="border-radius:999px;">🌙 Tối</button>
+        <div class="status-pill" id="liveStatusPill">
+          <span class="dot" id="liveDot"></span>
+          <span id="liveStatusText">Chưa kết nối</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-banner" id="errorBanner"></div>
+    <div class="notify-banner" id="notifyBanner">
+      <span id="notifyBannerText"></span>
+      <button class="notify-banner-close" id="closeNotifyBannerBtn" type="button" aria-label="Đóng">&times;</button>
+    </div>
+
+    <!-- Auth Summary Card -->
+    <div class="card">
+      <div class="auth-summary">
+        <div class="auth-info">
+          <strong>Xác thực API:</strong>
+          <span class="badge badge-gray" id="tokenStatusBadge">Chưa có Token</span>
+          <span id="tokenUserText" style="color: var(--text-muted);"></span>
+          <span id="tokenCountdown" style="font-variant-numeric: tabular-nums; font-weight: 600;"></span>
+        </div>
+        <div class="btn-row">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="autoRedirectCheck" checked />
+            Tự chuyển trang đăng nhập khi hết hạn
+          </label>
+          <button class="btn btn-primary" id="authActionBtn" type="button">Đăng nhập TSA</button>
+          <button class="btn" id="openAuthModalBtn" type="button">Cấu hình Token</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Token Config Popup Modal -->
+    <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="authModalTitle">Cấu hình Token &amp; Xác thực</h2>
+          <button class="modal-close" id="closeAuthModalBtn" type="button" aria-label="Đóng">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div>
+            <label class="field-label" for="tokenInput">
+              Access Token (JWT Bearer — có thể dán kèm hoặc không kèm chữ "Bearer ")
+            </label>
+            <textarea class="textarea" id="tokenInput" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Dán Bearer token (eyJhbGciOiJSUzI1NiIs...) vào đây"></textarea>
+          </div>
+
+          <div>
+            <label class="field-label" for="refreshInput">
+              Refresh Token (tự động gia hạn trước khi hết hạn 60 phút, hạn tối đa 24 giờ)
+            </label>
+            <input class="input" id="refreshInput" type="text" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security: disc;" placeholder="Dán refresh_token Keycloak (tự có khi đăng nhập qua trang Đăng nhập TSA)" />
+          </div>
+
+          <div class="dropzone" id="harDropzone">
+            Kéo &amp; thả file <strong>.har</strong> vào đây (hoặc bấm để chọn file) để tự trích xuất Access Token &amp; Refresh Token
+            <input type="file" id="harFileInput" accept=".har,application/json" style="display:none;" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveTokenBtn" type="button">Lưu Token &amp; Kết nối</button>
+            <button class="btn" id="refreshNowBtn" type="button">Gia hạn bằng Refresh Token</button>
+            <button class="btn hidden" id="loadHarBtn" type="button">Nạp từ file .har trong thư mục</button>
+            <button class="btn" id="clearTokenBtn" type="button">Xóa Token &amp; Đăng xuất</button>
+          </div>
+
+          <div class="help-box">
+            <strong>Cơ chế xác thực:</strong> Hệ thống TSA dùng Keycloak (<code>access_token</code> hạn <strong>60 phút</strong>, <code>refresh_token</code> hạn <strong>24 giờ</strong>).
+            Khi cả hai hết hạn (lỗi <code>401</code>), web sẽ tự chuyển sang trang <a href="./login.html">Đăng nhập tài khoản TSA</a> để lấy cặp token mới hoặc bạn có thể nạp trực tiếp từ file <code>.har</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Card -->
+    <div class="card">
+      <div class="controls-grid">
+        <div class="control-item grow">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <label class="field-label" for="examSelect">Kỳ thi đang theo dõi (tự chọn đợt mới nhất)</label>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; color:var(--text-muted); cursor:pointer; margin-bottom:4px;">
+              <input type="checkbox" id="allExamsCheck" />
+              Hiện cả đợt đã đóng
+            </label>
+          </div>
+          <select class="select" id="examSelect">
+            <option value="">Đang tải danh sách kỳ thi...</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label class="field-label" for="intervalSecondsInput">Chu kỳ cập nhật tùy chỉnh (giây)</label>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input class="input" id="intervalSecondsInput" type="number" min="0" step="any" value="5" style="width: 92px;" />
+            <button class="btn" id="applyIntervalBtn" type="button">Áp dụng</button>
+            <div class="pill-group" id="intervalPresets">
+              <button class="filter-pill" data-sec="0.5" type="button" style="padding:4px 9px; font-size:0.76rem;">0.5s</button>
+              <button class="filter-pill" data-sec="2" type="button" style="padding:4px 9px; font-size:0.76rem;">2s</button>
+              <button class="filter-pill" data-sec="5" type="button" style="padding:4px 9px; font-size:0.76rem;">5s</button>
+              <button class="filter-pill" data-sec="10" type="button" style="padding:4px 9px; font-size:0.76rem;">10s</button>
+              <button class="filter-pill" data-sec="30" type="button" style="padding:4px 9px; font-size:0.76rem;">30s</button>
+              <button class="filter-pill" data-sec="60" type="button" style="padding:4px 9px; font-size:0.76rem;">60s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="pollNowBtn" type="button">Cập nhật ngay</button>
+          <button class="btn" id="pauseBtn" type="button">Tạm dừng</button>
+          <button class="btn" id="soundBtn" type="button">Âm báo: Bật</button>
+          <button class="btn" id="notifyBtn" type="button">Thông báo web</button>
+        </div>
+      </div>
+
+      <div class="network-notice">
+        <span>⚡ Chú ý: Tốc độ cập nhật nhanh hay chậm phụ thuộc vào mạng nhà bạn.</span>
+        <span id="modeBadge" style="font-size:0.75rem; opacity:0.85;"></span>
+      </div>
+
+      <div style="margin-top: 8px; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <span id="lastUpdateText">Chưa cập nhật lần nào</span>
+        <span id="nextPollText"></span>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Điểm thi còn chỗ</div>
+        <div class="kpi-value" id="kpiOpenSites">-</div>
+        <div class="kpi-sub" id="kpiTotalSites">trên tổng số - điểm thi</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng chỗ còn trống</div>
+        <div class="kpi-value" style="color: var(--green);" id="kpiAvailable">-</div>
+        <div class="kpi-sub">available = max - đã giữ/TT</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Đang giữ chỗ (chờ TT)</div>
+        <div class="kpi-value" style="color: var(--orange);" id="kpiHeld">-</div>
+        <div class="kpi-sub">Có thể nhả chỗ nếu hết hạn giữ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Đã thanh toán / Chỉ tiêu</div>
+        <div class="kpi-value" id="kpiPaid">-</div>
+        <div class="kpi-sub" id="kpiCapacitySub">Tổng chỉ tiêu: -</div>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="filter-bar">
+      <div class="pill-group" id="filterPills">
+        <button class="filter-pill active" data-filter="all" type="button">Tất cả (<span id="cntAll">0</span>)</button>
+        <button class="filter-pill" data-filter="open" type="button">Còn trống (<span id="cntOpen">0</span>)</button>
+        <button class="filter-pill" data-filter="full" type="button">Đã hết chỗ (<span id="cntFull">0</span>)</button>
+        <button class="filter-pill" data-filter="pinned" type="button">Đang ghim ★ (<span id="cntPinned">0</span>)</button>
+      </div>
+
+      <div class="search-sort">
+        <input class="input" id="searchInput" type="search" placeholder="Tìm điểm thi..." style="width: 220px;" />
+        <select class="select" id="sortSelect" style="width: 195px;">
+          <option value="default">Thứ tự mặc định</option>
+          <option value="avail_desc">Còn trống nhiều &rarr; ít</option>
+          <option value="pct_asc">% Đầy thấp &rarr; cao</option>
+          <option value="held_desc">Đang giữ chỗ nhiều &rarr; ít</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 58px;">Ghim</th>
+            <th>Điểm thi</th>
+            <th style="width: 145px;">Trạng thái</th>
+            <th style="width: 210px;">Tỷ lệ lấp đầy</th>
+            <th>Đã ĐK / Chỉ tiêu</th>
+            <th>Đã TT</th>
+            <th>Đang giữ</th>
+            <th>Còn trống</th>
+            <th>Biến động</th>
+            <th>Cập nhật</th>
+          </tr>
+        </thead>
+        <tbody id="sitesTbody">
+          <tr>
+            <td colspan="10" style="text-align:center; padding: 32px; color: var(--text-muted);">
+              Đang khởi tạo...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="card" style="margin-top: 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>Nhật ký biến động chỗ trống (Live)</strong>
+        <button class="btn" id="clearLogBtn" type="button" style="padding:4px 10px; font-size:0.78rem;">Xóa nhật ký</button>
+      </div>
+      <div class="log-list" id="activityLog">
+        <div class="log-item" style="color: var(--text-muted);">
+          Chưa có biến động nào được ghi nhận trong phiên này.
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Star Reminder -->
+    <div style="text-align:center; font-size:0.84rem; color:var(--text-muted); margin-top:4px;">
+      Thấy web hữu ích khi canh chỗ thi? Tặng mình 1
+      <a class="gh-link" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">⭐ Star trên GitHub</a>
+      để ủng hộ nhé!
+    </div>
+  </div>
+
+</body>
+</html>

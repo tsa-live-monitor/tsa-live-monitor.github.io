@@ -310,12 +310,14 @@
       width: 100%;
       max-width: 500px;
       max-height: 88dvh;
-      overflow-y: auto;
+      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
-      padding: 20px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
       color: var(--text);
       animation: modalIn 0.16s ease-out;
     }
@@ -328,9 +330,32 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 10px;
+      padding: 16px 20px 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      overflow-y: auto;
+      flex: 1 1 auto;
+      padding: 14px 20px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+    }
+    .modal-body::-webkit-scrollbar {
+      width: 8px;
+    }
+    .modal-body::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 6px 0;
+    }
+    .modal-body::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.55);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .modal-body::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(100, 116, 139, 0.8);
     }
     .modal-header h2 {
       margin: 0;
@@ -371,7 +396,9 @@
       color: var(--label);
     }
     .modal-footer {
-      margin-top: 14px;
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
       display: grid;
       gap: 8px;
     }
@@ -379,7 +406,10 @@
       body { padding: 14px; min-height: 100dvh; }
       .card { padding: 20px 16px; }
       .modal-backdrop { padding: 12px; align-items: flex-end; }
-      .modal-dialog { padding: 18px 16px; border-radius: 16px; max-height: 86dvh; }
+      .modal-dialog { border-radius: 16px; max-height: 86dvh; }
+      .modal-header { padding: 14px 16px 10px; }
+      .modal-body { padding: 12px 16px 14px; }
+      .modal-footer { padding: 10px 16px 14px; }
       .why-btn { font-size: 0.8rem; padding: 4px 2px; }
       input[type="text"],
       input[type="email"],
@@ -451,29 +481,31 @@
         <button class="modal-close" id="closeWhyModalBtn" type="button" aria-label="Đóng">&times;</button>
       </div>
 
-      <div class="explain-list">
-        <div class="explain-item">
-          <strong>1. Hệ thống của trường khóa cửa, bắt có tài khoản mới cho xem</strong>
-          <p>
-            Trang web chính thức của kỳ thi TSA không mở công khai số chỗ trống. Chỉ khi đăng nhập tài khoản thí sinh để lấy "vé vào cửa" (gọi là Token), máy chủ của trường mới trả về danh sách phòng thi còn chỗ hay đã hết.
-          </p>
-        </div>
+      <div class="modal-body">
+        <div class="explain-list">
+          <div class="explain-item">
+            <strong>1. Hệ thống của trường khóa cửa, bắt có tài khoản mới cho xem</strong>
+            <p>
+              Trang web chính thức của kỳ thi TSA không mở công khai số chỗ trống. Chỉ khi đăng nhập tài khoản thí sinh để lấy "vé vào cửa" (gọi là Token), máy chủ của trường mới trả về danh sách phòng thi còn chỗ hay đã hết.
+            </p>
+          </div>
 
-        <div class="explain-item">
-          <strong>2. Web có lưu hay ăn cắp mật khẩu của bạn không? — KHÔNG</strong>
-          <p>
-            Khi bạn bấm đăng nhập, email và mật khẩu đi <strong>thẳng từ trình duyệt của bạn đến cổng đăng nhập chính thức của TSA</strong> (<code>keycloak.khaothi.online</code>). Trang web của chúng tôi <strong>không có máy chủ riêng</strong> và <strong>không lưu mật khẩu</strong> ở đâu cả — nó chỉ giữ tạm "vé vào cửa" trên máy bạn (local storage) (tự hết hạn sau tối đa 24 giờ) để hỏi số chỗ trống giúp bạn.
-          </p>
-        </div>
+          <div class="explain-item">
+            <strong>2. Web có lưu hay ăn cắp mật khẩu của bạn không? — KHÔNG</strong>
+            <p>
+              Khi bạn bấm đăng nhập, email và mật khẩu đi <strong>thẳng từ trình duyệt của bạn đến cổng đăng nhập chính thức của TSA</strong> (<code>keycloak.khaothi.online</code>). Trang web của chúng tôi <strong>không có máy chủ riêng</strong> và <strong>không lưu mật khẩu</strong> ở đâu cả — nó chỉ giữ tạm "vé vào cửa" trên máy bạn (tự hết hạn sau tối đa 24 giờ) để hỏi số chỗ trống giúp bạn.
+            </p>
+          </div>
 
-        <div class="explain-item">
-          <strong>3. Muốn tự kiểm tra xem web có "liêm" không?</strong>
-          <p>
-            Toàn bộ mã nguồn của trang web này được công khai 100% tại đây để bất kỳ ai cũng có thể đọc và kiểm chứng từng dòng:<br />
-            <a class="link" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">
-              github.com/tsa-live-monitor/live-monitor
-            </a>
-          </p>
+          <div class="explain-item">
+            <strong>3. Muốn tự kiểm tra xem web có "liêm" không?</strong>
+            <p>
+              Toàn bộ mã nguồn của trang web được công khai 100% tại đây để bất kỳ ai cũng có thể đọc và kiểm chứng từng dòng:<br />
+              <a class="link" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">
+                github.com/tsa-live-monitor/live-monitor
+              </a>
+            </p>
+          </div>
         </div>
       </div>
 

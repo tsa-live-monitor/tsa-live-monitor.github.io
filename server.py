@@ -205,6 +205,15 @@ class MonitorHandler(BaseHTTPRequestHandler):
                 self._send_bytes(200, "image/x-icon", f.read())
             return
 
+        if path == "/bg.js":
+            js_path = os.path.join(BASE_DIR, "bg.js")
+            if not os.path.isfile(js_path):
+                self._send_json(404, {"error": "bg.js not found"})
+                return
+            with open(js_path, "rb") as f:
+                self._send_bytes(200, "application/javascript; charset=utf-8", f.read())
+            return
+
         if path == "/api/har-token":
             try:
                 res = find_latest_har_tokens(BASE_DIR)

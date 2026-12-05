@@ -4,6 +4,10 @@
 
 Web theo dõi trực tiếp (**live**) tình trạng **còn trống / đang giữ chỗ / đã hết chỗ** của các điểm thi Đánh giá tư duy (TSA - HUST).
 
+**Vào dùng luôn tại đây:** https://tsa-live-monitor.github.io/live-monitor
+
+> **Cam kết thẳng thắn:** Web **không thu thập dữ liệu cá nhân, không lấy acc, không lưu mật khẩu** — cứ an tâm mà dùng. Toàn bộ source code đều công khai ngay ở trên (HTML/JS thuần, không server trung gian, không tracker/CDN ngoài), cứ đọc code là biết ngay!
+
 ---
 
 ## Có gì bên trong đống AI slop này?
@@ -21,12 +25,15 @@ Web theo dõi trực tiếp (**live**) tình trạng **còn trống / đang gi�
 
 ## Cách chạy
 
-### Cách 1: Dùng luôn trên GitHub Pages (Static Web — không cần cài gì)
+### Cách 1: Vào thẳng web đang chạy sẵn (Nhanh nhất)
+Mở trực tiếp: **https://tsa-live-monitor.github.io/live-monitor** (không cần cài đặt gì, trình duyệt gọi thẳng API TSA & Keycloak qua CORS).
+
+### Cách 2: Tự host trên GitHub Pages của bạn
 1. Fork / đẩy repo này lên GitHub.
 2. Vào **Settings → Pages → Build and deployment**, chọn **Deploy from a branch** (`main` / `/ (root)`).
-3. Mở link GitHub Pages của bạn — web tự nhận diện môi trường tĩnh và gọi thẳng API TSA + Keycloak qua CORS từ trình duyệt.
+3. Mở link GitHub Pages của bạn — web tự nhận diện môi trường tĩnh và chạy ngay.
 
-### Cách 2: Chạy trên máy (Local Proxy)
+### Cách 3: Chạy trên máy (Local Proxy)
 Yêu cầu **Python 3** (không cần cài thêm thư viện ngoài):
 - Trên Windows: double-click `start.bat`
 - Hoặc chạy terminal:
@@ -37,9 +44,10 @@ Trình duyệt sẽ tự mở tại `http://127.0.0.1:8765`.
 
 ---
 
-## Quyền riêng tư & Bảo mật
-- Mọi token đăng nhập được lưu cục bộ trong `localStorage` trên chính trình duyệt của bạn, thông tin đăng nhập gửi thẳng tới cổng xác thực chính thức của TSA (`keycloak.khaothi.online`).
-- Repo không có server thu thập dữ liệu người dùng.
+## Quyền riêng tư & Cam kết không lấy acc
+- **Không thu thập dữ liệu, không lấy acc:** Mật khẩu không được lưu ở bất kỳ đâu; khi đăng nhập, trình duyệt gửi thẳng tới cổng xác thực chính thức của TSA (`keycloak.khaothi.online`). Token chỉ lưu cục bộ trong `localStorage` trên chính trình duyệt của bạn.
+- **Minh bạch 100%:** Toàn bộ mã nguồn nằm ngay trong repo này, không thư viện/CDN ngoài, có `Content-Security-Policy` giới hạn chỉ kết nối tới `api-hust.khaothi.online` và `keycloak.khaothi.online`. Bạn có thể đọc source code trực tiếp ở trên để kiểm chứng.
+- Nếu vẫn muốn an toàn tuyệt đối (không nhập mật khẩu vào web), bạn có thể tự lấy Bearer Token từ `tsa.hust.edu.vn` rồi dán vào popup **Cấu hình Token**, hoặc tải code về tự chạy local bằng `server.py`.
 
 ---
 

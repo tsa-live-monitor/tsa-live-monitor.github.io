@@ -250,13 +250,13 @@
     }
     .compare-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--red);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 20px;
     }
     .compare-card.featured {
-      border: 2px solid var(--primary);
+      border: 2px solid var(--green);
     }
     .compare-card h3 {
       margin: 8px 0 12px;
@@ -491,7 +491,7 @@
         <span class="badge">Open Source</span>
       </div>
       <div class="nav-actions">
-        <a class="btn" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">Web "liêm" hay "liếm"? Xem source code trên GitHub</a>
+        <a class="btn" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">Web "liêm" hay "liếm"? Đọc source code trên GitHub</a>
         <button class="btn" id="themeBtn" type="button">🌙 Tối</button>
         <a class="btn btn-primary" href="./login.html">Xem ngay</a>
       </div>
@@ -499,16 +499,18 @@
 
     <!-- Hero -->
     <section class="hero">
-      <span class="badge">Canh chỗ trống Đánh giá tư duy (TSA - HUST)</span>
       <h1>
         Đừng chỉ nhìn thanh phần trăm mơ hồ<br />
         <span class="highlight">Biết chính xác từng chỗ trống TSA theo thời gian thực</span>
       </h1>
-      <p class="hero-sub">
+      <p class="hero-sub" style="margin-bottom: 3px;">
         Trang đăng ký chính thức chỉ hiện một thanh % chung chung và dòng <strong>"Đã hết chỗ"</strong>.
         <strong>TSA Live Monitor</strong> cho bạn thấy rõ từng con số thật: bao nhiêu người đã thanh toán,
-        bao nhiêu suất đang giữ chờ thanh toán sắp nhả, tự động cập nhật liên tục và báo chuông ngay khi vừa mở slot.
+        bao nhiêu slot đang giữ chờ thanh toán sắp nhả, tự động cập nhật liên tục và báo chuông ngay khi vừa mở slot.
       </p>
+    <p class="hero-sub" style="font-size: 0.7em; margin-bottom: 8px;">
+        Thấy công cụ hữu ích? Tặng mình 1 <a class="link" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">⭐ Star trên GitHub</a> để ủng hộ nhé!
+    </p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="./login.html">Xem ngay &rarr;</a>
         <button class="btn btn-lg" id="whyLoginBtn" type="button">Tại sao phải đăng nhập??</button>
@@ -520,18 +522,18 @@
       <div class="metrics-strip">
         <div class="metric-box">
           <div class="metric-label">Số chỗ còn trống thật</div>
-          <div class="metric-val" style="color: var(--green);">Chính xác từng suất</div>
+          <div class="metric-val" style="color: var(--green);">Chính xác từng slot</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">Số người đang chờ thanh toán phí thi</div>
-          <div class="metric-val" style="color: #ea580c;">Biết nơi thi sắp có slot</div>
+          <div class="metric-val" style="color: #ea580c;">Biết nơi thi sắp nhả slot</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">Thời gian tự động cập nhật live</div>
           <div class="metric-val" style="color: var(--primary);">Tùy chỉnh theo ý bạn</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">Khi có slot vừa được nhả</div>
+          <div class="metric-label">Khi có slot trống vừa được nhả</div>
           <div class="metric-val">Chuông + Thông báo</div>
         </div>
       </div>

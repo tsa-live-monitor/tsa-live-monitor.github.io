@@ -14,6 +14,15 @@ const STORAGE_KEYS = {
   theme: 'tsa_monitor_theme',
 };
 
+function getSavedPinned() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.pinned) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
 function getSavedIntervalMs() {
   const raw = localStorage.getItem(STORAGE_KEYS.interval);
   if (raw === null) return 5000;
@@ -25,7 +34,7 @@ const state = {
   hasLocalBackend: false,
   token: localStorage.getItem(STORAGE_KEYS.token) || '',
   refreshToken: localStorage.getItem(STORAGE_KEYS.refreshToken) || '',
-  pinned: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.pinned) || '[]')),
+  pinned: getSavedPinned(),
   intervalMs: getSavedIntervalMs(),
   soundEnabled: localStorage.getItem(STORAGE_KEYS.sound) !== 'false',
   notifyEnabled: localStorage.getItem(STORAGE_KEYS.notify) !== 'false',
@@ -102,7 +111,8 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function playAlertChime() {
@@ -699,6 +709,7 @@ function updateSiteRow(tr, s) {
   }
 
   const updatedShort = (s.updated_at || '').split(' ')[1] || s.updated_at || '-';
+  const safeUpdatedShort = escapeHtml(updatedShort);
   tr.querySelector('.cell-updated').textContent = updatedShort;
 
   const deltaLabel = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '—';
@@ -706,7 +717,7 @@ function updateSiteRow(tr, s) {
   tr.querySelector('.cell-mobile-stats').innerHTML = `
     <div class="mobile-stat-box"><span class="mobile-stat-label">Đã ĐK / Max</span><span class="num">${count.toLocaleString('vi-VN')}/${max.toLocaleString('vi-VN')}</span></div>
     <div class="mobile-stat-box"><span class="mobile-stat-label">Đã TT / Giữ</span><span class="num">${paid.toLocaleString('vi-VN')} / <span style="color:${held > 0 ? 'var(--orange)' : 'inherit'}">${held.toLocaleString('vi-VN')}</span></span></div>
-    <div class="mobile-stat-box"><span class="mobile-stat-label">Trống (${updatedShort})</span><span class="num" style="color:${avail > 0 ? 'var(--green)' : 'var(--red)'}">${avail.toLocaleString('vi-VN')}</span> <span style="color:${deltaColor}; font-weight:700;">(${deltaLabel})</span></div>
+    <div class="mobile-stat-box"><span class="mobile-stat-label">Trống (${safeUpdatedShort})</span><span class="num" style="color:${avail > 0 ? 'var(--green)' : 'var(--red)'}">${avail.toLocaleString('vi-VN')}</span> <span style="color:${deltaColor}; font-weight:700;">(${deltaLabel})</span></div>
   `;
 }
 

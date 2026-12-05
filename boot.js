@@ -15,9 +15,14 @@
   const theme = saved || (prefersDark ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', theme);
 
+  const ALLOWED_PAGES = new Set(['index.html', 'monitor.html', 'login.html']);
+  const ALLOWED_APP_SCRIPTS = new Set(['landing.js', 'app.js', 'login.js']);
+
   const curScript = document.currentScript;
-  const appScript = curScript ? curScript.getAttribute('data-app-script') : '';
-  const pageName = curScript ? curScript.getAttribute('data-page-name') : '';
+  const rawAppScript = curScript ? curScript.getAttribute('data-app-script') : '';
+  const rawPageName = curScript ? curScript.getAttribute('data-page-name') : '';
+  const appScript = ALLOWED_APP_SCRIPTS.has(rawAppScript) ? rawAppScript : '';
+  const currentPage = ALLOWED_PAGES.has(rawPageName) ? rawPageName : 'index.html';
 
   function appendScript(src) {
     const s = document.createElement('script');
@@ -42,12 +47,15 @@
     }
 
     const targets = [
-      { key: 'tsa_' + (pageName || 'index.html') + '_etag', path: './' + (pageName || 'index.html') },
+      { key: 'tsa_' + currentPage + '_etag', path: './' + currentPage },
+      { key: 'tsa_boot_etag', path: './boot.js' },
       { key: 'tsa_bg_etag', path: './bg.js' },
     ];
     if (appScript) {
       targets.push({ key: 'tsa_' + appScript + '_etag', path: './' + appScript });
     }
+
+    const reloadKey = 'tsa_just_updated_' + currentPage;
 
     Promise.all(
       targets.map((t) => fetch(t.path + '?_cb=' + Date.now(), { method: 'HEAD', cache: 'no-store' }))
@@ -63,9 +71,9 @@
           localStorage.setItem(targets[i].key, tag);
           if (prev && prev !== tag) changed = true;
         }
-        const lastReload = Number(sessionStorage.getItem('tsa_just_updated') || 0);
+        const lastReload = Number(sessionStorage.getItem(reloadKey) || 0);
         if (changed && Date.now() - lastReload > 15000) {
-          sessionStorage.setItem('tsa_just_updated', String(Date.now()));
+          sessionStorage.setItem(reloadKey, String(Date.now()));
           const nextUrl = new URL(location.href);
           nextUrl.searchParams.set('_v', String(Date.now()));
           location.replace(nextUrl.toString());

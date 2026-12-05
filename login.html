@@ -269,9 +269,118 @@
     }
     a.link:hover { text-decoration: underline; }
     .hidden { display: none !important; }
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+    .field-head label {
+      margin-bottom: 0;
+    }
+    .why-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-family: inherit;
+    }
+    .why-btn:hover { opacity: 0.85; }
+
+    /* Responsive Explain Modal (Desktop + Mobile) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+      padding: 20px;
+      color: var(--text);
+      animation: modalIn 0.16s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .explain-list {
+      display: grid;
+      gap: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .explain-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .explain-item strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+    .explain-item p {
+      margin: 0;
+      color: var(--label);
+    }
+    .modal-footer {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
     @media (max-width: 520px) {
       body { padding: 14px; min-height: 100dvh; }
       .card { padding: 20px 16px; }
+      .modal-backdrop { padding: 12px; align-items: flex-end; }
+      .modal-dialog { padding: 18px 16px; border-radius: 16px; max-height: 86dvh; }
+      .why-btn { font-size: 0.8rem; padding: 4px 2px; }
       input[type="text"],
       input[type="email"],
       input[type="password"] { font-size: 16px; }
@@ -301,7 +410,10 @@
 
     <form id="loginForm">
       <div class="field">
-        <label for="usernameInput">Email / Tài khoản TSA</label>
+        <div class="field-head">
+          <label for="usernameInput">Email / Tài khoản TSA</label>
+          <button class="why-btn" id="whyLoginBtn" type="button">Tại sao tôi phải đăng nhập??</button>
+        </div>
         <input id="usernameInput" type="email" autocomplete="username" placeholder="example@gmail.com" required />
       </div>
 
@@ -328,6 +440,46 @@
     <div class="note">
       Thông tin đăng nhập được gửi trực tiếp tới cổng xác thực chính thức của TSA (<code>xcbt-student-portal</code>), chỉ lưu token trong trình duyệt của bạn.
       Bạn cũng có thể mở cổng gốc tại <a class="link" href="https://tsa.hust.edu.vn/dang-nhap" target="_blank" rel="noopener">tsa.hust.edu.vn/dang-nhap</a>.
+    </div>
+  </div>
+
+  <!-- Explain Modal -->
+  <div class="modal-backdrop hidden" id="whyLoginModal" role="dialog" aria-modal="true" aria-labelledby="whyModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="whyModalTitle">Tại sao phải đăng nhập tài khoản TSA?</h2>
+        <button class="modal-close" id="closeWhyModalBtn" type="button" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div class="explain-list">
+        <div class="explain-item">
+          <strong>1. Hệ thống của trường khóa cửa, bắt có tài khoản mới cho xem</strong>
+          <p>
+            Trang web chính thức của kỳ thi TSA không mở công khai số chỗ trống. Chỉ khi đăng nhập tài khoản thí sinh để lấy "vé vào cửa" (gọi là Token), máy chủ của trường mới trả về danh sách phòng thi còn chỗ hay đã hết.
+          </p>
+        </div>
+
+        <div class="explain-item">
+          <strong>2. Web có lưu hay ăn cắp mật khẩu của bạn không? — KHÔNG</strong>
+          <p>
+            Khi bạn bấm đăng nhập, email và mật khẩu đi <strong>thẳng từ trình duyệt của bạn đến cổng đăng nhập chính thức của TSA</strong> (<code>keycloak.khaothi.online</code>). Trang web này <strong>không có máy chủ riêng</strong> và <strong>không lưu mật khẩu</strong> ở đâu cả — nó chỉ giữ tạm "vé vào cửa" trên máy bạn (tự hết hạn sau tối đa 24 giờ) để hỏi số chỗ trống giúp bạn.
+          </p>
+        </div>
+
+        <div class="explain-item">
+          <strong>3. Muốn tự kiểm tra xem web có "liêm" không?</strong>
+          <p>
+            Toàn bộ mã nguồn của trang web được công khai 100% tại đây để bất kỳ ai cũng có thể đọc và kiểm chứng từng dòng:<br />
+            <a class="link" href="https://github.com/tsa-live-monitor/live-monitor" target="_blank" rel="noopener noreferrer">
+              github.com/tsa-live-monitor/live-monitor
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="okWhyModalBtn" type="button">Đã hiểu</button>
+      </div>
     </div>
   </div>
 
@@ -423,6 +575,20 @@
       const isPw = pw.type === 'password';
       pw.type = isPw ? 'text' : 'password';
       el('togglePwBtn').textContent = isPw ? 'Ẩn' : 'Hiện';
+    });
+
+    function openWhyModal() { el('whyLoginModal').classList.remove('hidden'); }
+    function closeWhyModal() { el('whyLoginModal').classList.add('hidden'); }
+    el('whyLoginBtn').addEventListener('click', openWhyModal);
+    el('closeWhyModalBtn').addEventListener('click', closeWhyModal);
+    el('okWhyModalBtn').addEventListener('click', closeWhyModal);
+    el('whyLoginModal').addEventListener('click', (e) => {
+      if (e.target === el('whyLoginModal')) closeWhyModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el('whyLoginModal').classList.contains('hidden')) {
+        closeWhyModal();
+      }
     });
 
     async function performLogin(username, password) {

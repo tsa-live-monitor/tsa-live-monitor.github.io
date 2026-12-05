@@ -29,7 +29,7 @@
     // Render at a gentle internal resolution and let GPU upscale smoothly -> ~15x less fill cost
     const MAX_W = 560;
     const SCALE = 0.38;
-    const FRAME_INTERVAL_MS = 1000 / 30;
+    const FRAME_INTERVAL_MS = 1000 / 60;
     let W = 480;
     let H = 270;
     let lastVw = 0;

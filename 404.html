@@ -1,0 +1,27 @@
+<!---slop 404 page redirect--->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="0; url=https://tsa-live-monitor.github.io/" />
+  <link rel="canonical" href="https://tsa-live-monitor.github.io/" />
+  <title>TSA Live Monitor</title>
+  <style>
+    html { background: #edf4ff; }
+    @media (prefers-color-scheme: dark) {
+      html { background: #070e1d; }
+    }
+    html[data-theme="dark"] { background: #070e1d; }
+    html[data-theme="light"] { background: #edf4ff; }
+    body { margin: 0; background: transparent; }
+  </style>
+  <script>
+    try {
+      var t = localStorage.getItem('tsa_monitor_theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+    window.location.replace('https://tsa-live-monitor.github.io/');
+  </script>
+</head>
+<body></body>
+</html>
